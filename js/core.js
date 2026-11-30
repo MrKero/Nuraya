@@ -1,13 +1,13 @@
 /* Nuraya – Kern: Zustand, Hilfsfunktionen, Navigation, Bearbeitungsmodus */
 'use strict';
-const APP = { name: 'Nuraya', version: '2.3.0', date: '2026-11-30' };
+const APP = { name: 'Nuraya', version: '2.3.2', date: '2026-11-30' };
 
 /* ---------------- Zustand ---------------- */
 const DEFAULTS = {
   name: '', lang: 'de', theme: 'gruen', appIcon: 'kaaba_gruen', beads: 'onyx', compass: 'kalli', tasbihBg: 'black',
   loc: { name: 'Aachen', cc: 'DE', lat: 50.7753, lon: 6.0839, tz: 'Europe/Berlin' }, places: [], trips: [], autoLoc: false,
   remind: true, since: null, dismissed: {},
-  method: 'diyanet_eu', asr: 'standard', pnames: 'tr', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  method: 'diyanet_eu', asr: 'standard', pnames: 'auto', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   timeSource: 'calc', dl: null, prayers: {},
   tasbih: { counters: [{ name: '', count: 0, target: 33, dhikr: 'subhanallah', seq: null, seqI: 0, rounds: 0 }], active: 0, sound: true, haptic: true, days: {} },
   mosq: null, madhab: '', home: null, onboarded: 0, quran: { script: 'uthmani', tajweed: false, last: null, bookmarks: [], showTr: true, showDe: true, arSize: 30, reciter: 'alafasy', kbps: 128, speed: 1, follow: true, theme: 'app', bism: true,
@@ -45,6 +45,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function t(key, vars) {
   const L = I18N[S.lang] || I18N.de;
   let s = L[key] ?? (S.lang === 'ar' ? I18N.en[key] : undefined) ?? I18N.de[key] ?? key;
+  // deutsche Texte nennen die Gebete türkisch – an die gewählten Gebetsnamen anpassen
+  if (S.lang === 'de' && typeof s === 'string' && typeof pnSet === 'function' && pnSet() !== 'tr' && /Sabah|Öğle|İkindi|Akşam|Yatsı/.test(s)) {
+    const P = PNAMES[pnSet()]; s = s.replace(/Sabah|Öğle|İkindi|Akşam|Yatsı/g, w => P[{ Sabah: 'fajr', Öğle: 'dhuhr', İkindi: 'asr', Akşam: 'maghrib', Yatsı: 'isha' }[w]]);
+  }
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
   return s;
 }
@@ -70,6 +74,7 @@ function arNum(n) { return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[
 
 /* Icons (eigene, schlichte Linien-Icons) */
 const IC = {
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   mosque: '<path d="M2 21h20"/><path d="M8 21v-5.5a6 6 0 0 1 12 0V21"/><path d="M14 9.5V7"/><circle cx="14" cy="5.8" r=".9"/><path d="M4.5 21V11"/><path d="M3.5 11h2l-1-3.2z"/><path d="M12.5 21v-2.5a1.5 1.5 0 0 1 3 0V21"/>',
   prayer: '<g fill="currentColor" stroke="none"><circle cx="5.1" cy="17.7" r="2.4"/><path d="M6.9 15.2C9.3 11.9 12.4 9.2 15.8 7.9c1.8-.7 3.7.4 3.8 2.3l-.5 9.6h3v1.9h-7.6l.6-7.1c-2.6 1.5-4.8 3.5-6.3 5.7z"/></g><path d="M8.7 17.1 9.9 20.6h2.6"/><path d="M1.4 22.6h21.2" stroke-width="1.4"/>',
@@ -159,6 +164,8 @@ function syncScrollLock() { document.documentElement.classList.toggle('lock', st
 function openSheet(title, body, { onClose, cls = '' } = {}) {
   const bd = document.createElement('div'); bd.className = 'backdrop';
   const sh = document.createElement('div'); sh.className = 'sheet ' + cls;
+  // liegt schon etwas offen, kommt das neue Fenster darüber (sonst läge eine Ansicht hinter einem Sheet)
+  if (stack.length) { bd.style.zIndex = 62 + 3 * stack.length; sh.style.zIndex = 63 + 3 * stack.length; }
   sh.innerHTML = `<div class="grab"></div><div class="sh-h"><h3>${title}</h3><button class="rbtn" data-x>${icon('close')}</button></div><div class="sh-b">${body}</div>`;
   document.body.append(bd, sh);
   requestAnimationFrame(() => { bd.classList.add('show'); sh.classList.add('show'); });
@@ -183,6 +190,7 @@ function openSheet(title, body, { onClose, cls = '' } = {}) {
 }
 function openView(html, { cls = '', onClose } = {}) {
   const v = document.createElement('div'); v.className = 'view ' + cls; v.innerHTML = html;
+  if (stack.length) v.style.zIndex = 62 + 3 * stack.length;
   document.body.append(v); document.body.classList.add('in-view');
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
   const close = () => {
@@ -299,6 +307,7 @@ function applyIcon() {
 function boot() {
   loadState();
   if (!S.nameV2) { if (S.name === 'Kerem') S.name = ''; S.nameV2 = true; save(); } // Name nicht mehr vorausgefüllt
+  if (!S.pnV2) { if (S.pnames === 'tr') S.pnames = 'auto'; S.pnV2 = true; save(); } // Gebetsnamen folgen jetzt der Sprache
   if (!S.iconV2) { if (S.appIcon === 'gruen') S.appIcon = 'kaaba_gruen'; S.iconV2 = true; save(); } // Kaaba ist neuer Standard
   applyTheme();
   $('#tabbar').innerHTML = [['start', 'moonstar'], ['prayer', 'prayer'], ['quran', 'book'], ['calendar', 'cal']]

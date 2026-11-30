@@ -48,6 +48,35 @@ function kerahatFor(key) {
 }
 function kerahatNow(now = new Date()) { return kerahatFor(keyOf(now)).find(x => now >= x.from && now < x.to) || null; }
 
+/* Kerâhet-Info: kleines ⓘ statt eigener Zeilen – öffnet ein kleines Fenster im App-Design */
+function kInfoBtn(key, cls = '') { return `<button class="ki-btn ${cls}" data-kinfo="${key}" aria-label="${esc(t('kerahatTitle'))}">i</button>`; }
+let kPop = null;
+function closeKPop() { if (!kPop) return; const p = kPop; kPop = null; p.classList.remove('show'); setTimeout(() => p.remove(), 200); }
+function openKPop(btn) {
+  if (kPop) { const same = kPop.dataset.for === btn.dataset.kinfo; closeKPop(); if (same) return; }
+  const key = btn.dataset.kinfo, KR = kerahatFor(key), tz = locFor(key).tz, now = new Date();
+  const act = KR.find(x => now >= x.from && now < x.to);
+  const rows = KR.map(x => `<div class="kp-r ${x === act ? 'act' : ''}"><span>${t(x.k)}</span><b>${fmtTime(x.from, tz)}–${fmtTime(x.to, tz)}</b></div>`).join('');
+  const p = document.createElement('div'); p.className = 'kpop'; p.dataset.for = key;
+  p.innerHTML = `<div class="kp-t">${t('kerahatTitle')}</div>${act ? `<div class="kp-now">${t('kerahatNow')} · ${t('kerahatUntil', { t: fmtTime(act.to, tz) })}</div>` : ''}
+    ${rows}<p>${t('kTip')}</p>${act && act.k === 'kSunset' ? `<p>${t('kerahatAsrOk')}</p>` : ''}<button class="kp-more" data-trrules>${t('trRules')} ›</button>`;
+  document.body.append(p);
+  const r = btn.getBoundingClientRect(), W = Math.min(300, innerWidth - 24);
+  p.style.width = W + 'px';
+  p.style.left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) + 'px';
+  const h = p.offsetHeight, below = r.bottom + 8 + h < innerHeight - 90;
+  p.style.top = (below ? r.bottom + 8 : Math.max(12, r.top - 8 - h)) + 'px';
+  requestAnimationFrame(() => p.classList.add('show'));
+  kPop = p;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-kinfo]');
+  if (b) { e.stopPropagation(); openKPop(b); return; }
+  if (kPop && !e.target.closest('.kpop')) closeKPop();
+  else if (kPop && e.target.closest('[data-trrules]')) closeKPop();
+}, true);
+addEventListener('scroll', closeKPop, { passive: true, capture: true });
+
 /* ---------- Karte „Reise-Status“ (Start + Gebet) ---------- */
 function travelCard(compact) {
   const s = travelState();

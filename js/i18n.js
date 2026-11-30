@@ -665,7 +665,7 @@ Object.assign(I18N.de, {
   trC5: 'Wer ohne feste Absicht auf etwas wartet („heute oder morgen reise ich ab“), bleibt nach den meisten Gelehrten länger Reisender – die genauen Grenzen unterscheiden sich.',
   kerahatTitle: 'Kerâhet-Zeiten (Hanafi)',
   kerahatText: 'In drei Zeitfenstern wird nach Hanafi kein Gebet verrichtet – weder Pflicht-, Kaza- noch freiwilliges Gebet: nach Sonnenaufgang, bis die Sonne etwa eine Lanzenlänge gestiegen ist (die App zeigt {a} Minuten, Höchstwert von 40–50), kurz vor dem Mittag, wenn die Sonne im Zenit steht (ca. {b} Minuten vor Öğle), und vor Sonnenuntergang (die App zeigt {c} Minuten, Höchstwert von 40–50). Ausnahme: Das noch nicht verrichtete İkindi desselben Tages darf vor Sonnenuntergang noch gebetet werden. Die Dauer schwankt je nach Jahreszeit und Ort.',
-  kSunrise: 'Kerâhet (Sonnenaufgang)', kNoon: 'Kerâhet (Zenit)', kSunset: 'Kerâhet (vor Sonnenuntergang)', kerahatNow: 'Gerade Kerâhet-Zeit', kerahatUntil: 'kein Gebet bis {t}', kerahatAsrOk: 'Ausnahme: das heutige İkindi darf noch gebetet werden.', rk2: '2 Rekât',
+  kSunrise: 'Nach Sonnenaufgang', kNoon: 'Vor Öğle (Zenit)', kSunset: 'Vor Sonnenuntergang', kTip: 'Nach Hanafi wird in diesen Zeitfenstern nicht gebetet. Liegt die aktuelle Zeit darin, wird der Zähler rot. Die Dauer ist ein Höchstwert und schwankt je nach Ort und Jahreszeit.', kerahatNow: 'Gerade Kerâhet-Zeit', kerahatUntil: 'kein Gebet bis {t}', kerahatAsrOk: 'Ausnahme: das heutige İkindi darf noch gebetet werden.', rk2: '2 Rekât',
   trSources: 'Quellen zum Nachlesen', trAllSchools: 'alle Rechtsschulen',
   onbWelcome: 'Willkommen bei Nuraya', onbWelcomeT: 'In drei kurzen Schritten richtest du die App ein. Alles kannst du später in den Einstellungen ändern.', onbMadhab: 'Deine Rechtsschule', onbMadhabT: 'Danach richten sich die Regeln für Reisen (Kürzen, Zusammenlegen) und die Anzeige der Kerâhet-Zeiten.',
   onbMadhabNote: 'Die Gebetszeiten selbst ändern sich dadurch nicht. Die İkindi-Berechnung stellst du in den Einstellungen ein.', onbHome: 'Dein Heimatort', onbHomeT: 'Von hier aus misst die App, wie weit du entfernt bist und ob du als Reisender giltst.',
@@ -703,7 +703,7 @@ Object.assign(I18N.tr, {
   trC5: 'Belirli bir niyet olmadan bekleyen („bugün yarın giderim“) kişi çoğu âlime göre daha uzun süre seferî kalır – sınırlar mezheplere göre farklıdır.',
   kerahatTitle: 'Kerâhet vakitleri (Hanefî)',
   kerahatText: 'Hanefîlere göre üç vakitte hiçbir namaz – farz, kaza veya nafile – kılınmaz: güneş doğduktan sonra bir mızrak boyu yükselinceye kadar (uygulama 40–50 aralığının üst değeri olan {a} dakikayı gösterir), güneş tam tepedeyken öğleden kısa süre önce (yaklaşık {b} dakika) ve güneş batmadan önce (uygulama 40–50 aralığının üst değeri olan {c} dakikayı gösterir). İstisna: o günün henüz kılınmamış ikindisi güneş batmadan kılınabilir. Süre mevsime ve yere göre değişir.',
-  kSunrise: 'Kerâhet (güneş doğuşu)', kNoon: 'Kerâhet (istivâ)', kSunset: 'Kerâhet (gün batımı öncesi)', kerahatNow: 'Şu an kerâhet vakti', kerahatUntil: '{t} saatine kadar namaz kılınmaz', kerahatAsrOk: 'İstisna: bugünün ikindisi hâlâ kılınabilir.', rk2: '2 rekât',
+  kSunrise: 'Güneş doğduktan sonra', kNoon: 'Öğleden önce (istivâ)', kSunset: 'Güneş batmadan önce', kTip: 'Hanefîlere göre bu vakitlerde namaz kılınmaz. Şu an bu vakitlerden birindeysek sayaç kırmızı olur. Süreler üst değerdir ve yere ve mevsime göre değişir.', kerahatNow: 'Şu an kerâhet vakti', kerahatUntil: '{t} saatine kadar namaz kılınmaz', kerahatAsrOk: 'İstisna: bugünün ikindisi hâlâ kılınabilir.', rk2: '2 rekât',
   trSources: 'Okumak için kaynaklar', trAllSchools: 'bütün mezhepler',
   onbWelcome: 'Nuraya\'ya hoş geldin', onbWelcomeT: 'Uygulamayı üç kısa adımda kur. Her şeyi daha sonra ayarlardan değiştirebilirsin.', onbMadhab: 'Mezhebin', onbMadhabT: 'Seferîlik kuralları (kasr, cem) ve kerâhet vakitlerinin gösterimi buna göre belirlenir.',
   onbMadhabNote: 'Namaz vakitleri bundan etkilenmez. İkindi hesaplamasını ayarlardan seçebilirsin.', onbHome: 'İkamet yerin', onbHomeT: 'Uygulama, ne kadar uzakta olduğunu ve seferî sayılıp sayılmadığını buradan ölçer.',
@@ -727,9 +727,15 @@ Object.assign(I18N.ar, {
   trTblQasr_wajib: 'واجب', trTblQasr_sunna: 'سنة مؤكدة', trTblQasr_rukhsa: 'جائز', trTblJam_no: 'لا', trTblJam_road: 'أثناء السير', trTblJam_yes: 'نعم',
   trCommon: 'في جميع المذاهب', trC1: 'تقصر الرباعية فقط: الظهر والعصر والعشاء.', trC2: 'العبرة بمسافة المقصد ذهاباً لا بالمدة ولا بالوسيلة.', trC3: 'يبدأ القصر بمفارقة عمران البلد وينتهي بالعودة.', trC4: 'عند وجود نطاق يستخدم التطبيق القيمة العليا؛ القياس خط مستقيم والتنبيه من {m} كم.', trC5: 'من انتظر حاجة دون نية إقامة يبقى مسافراً مدة أطول عند أكثر العلماء.',
   kerahatTitle: 'أوقات الكراهة (الحنفية)', kerahatText: 'لا تُصلى صلاة في ثلاثة أوقات: بعد الشروق حتى ترتفع الشمس قدر رمح ({a} دقيقة)، وعند الاستواء (نحو {b} دقائق قبل الظهر)، وقبل الغروب ({c} دقيقة). ويجوز عصر اليوم قبل الغروب.',
-  kSunrise: 'كراهة (الشروق)', kNoon: 'كراهة (الاستواء)', kSunset: 'كراهة (قبل الغروب)', kerahatNow: 'وقت كراهة الآن', kerahatUntil: 'لا صلاة حتى {t}', kerahatAsrOk: 'يجوز عصر اليوم.', rk2: 'ركعتان',
+  kSunrise: 'بعد الشروق', kNoon: 'قبل الظهر (الاستواء)', kSunset: 'قبل الغروب', kTip: 'لا يُصلّى في هذه الأوقات عند الحنفية. يصبح العدّاد أحمر إذا كان الوقت الحالي ضمنها.', kerahatNow: 'وقت كراهة الآن', kerahatUntil: 'لا صلاة حتى {t}', kerahatAsrOk: 'يجوز عصر اليوم.', rk2: 'ركعتان',
   trSources: 'المصادر', trAllSchools: 'جميع المذاهب', onbWelcome: 'مرحباً بك في نورايا', onbWelcomeT: 'ثلاث خطوات قصيرة للإعداد.', onbMadhab: 'مذهبك', onbMadhabT: 'تُبنى عليه أحكام السفر وأوقات الكراهة.', onbMadhabNote: 'لا تتغير أوقات الصلاة بذلك.', onbHome: 'بلد إقامتك', onbHomeT: 'منه تُقاس مسافة سفرك.', onbDone: 'تم', onbSaved: 'تم الإعداد', onbAgain: 'إعادة الإعداد',
   hTravel: 'حالة السفر', hTravelT: 'حدد مذهبك وبلد إقامتك لتظهر أحكام القصر والجمع عند السفر.', hKerahat: 'أوقات الكراهة', hKerahatT: 'للحنفية تظهر أوقات الكراهة في قسم الصلاة.',
 });
-Object.assign(I18N.de, { kSunrise: 'Kerâhet', kNoon: 'Kerâhet', kSunset: 'Kerâhet' }); Object.assign(I18N.tr, { kSunrise: 'Kerâhet', kNoon: 'Kerâhet', kSunset: 'Kerâhet' }); Object.assign(I18N.ar, { kSunrise: 'كراهة', kNoon: 'كراهة', kSunset: 'كراهة' });
 Object.assign(I18N.de, { diyEu: 'Europa', diyAuto: 'automatisch' }); Object.assign(I18N.tr, { diyEu: 'Avrupa', diyAuto: 'otomatik' }); Object.assign(I18N.ar, { diyEu: 'أوروبا', diyAuto: 'تلقائي' });
+
+Object.assign(I18N.de, { pnAuto: 'Automatisch (nach Sprache)' });
+Object.assign(I18N.tr, { pnAuto: 'Otomatik (dile göre)' });
+Object.assign(I18N.ar, { pnAuto: 'تلقائي (حسب اللغة)' });
+Object.assign(I18N.de, { designAll: 'Hintergrund, App-Symbol & mehr' });
+Object.assign(I18N.tr, { designAll: 'Arka plan, uygulama simgesi ve daha fazlası' });
+Object.assign(I18N.ar, { designAll: 'الخلفية وأيقونة التطبيق والمزيد' });

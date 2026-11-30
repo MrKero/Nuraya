@@ -35,7 +35,7 @@ function openSettings() {
   refreshSettings();
 }
 const swRow = (k, label, sub, on) => `<div class="set-row"><span class="grow"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</span><label class="switch"><input type="checkbox" data-sw="${k}" ${on ? 'checked' : ''}><i></i></label></div>`;
-let HELP_OPEN = false;
+let HELP_OPEN = false, DESIGN_OPEN = false;
 function settingsHtml() {
   const helps = ['hStart', 'hPrayer', 'hTravel', 'hKerahat', 'hOverview', 'hTabbar', 'hQuran', 'hTajweed', 'hAudio', 'hTasbih', 'hCalendar', 'hQibla', 'hMosques', 'hNames', 'hZakat', 'hEdit', 'hOffline', 'hUpdate'];
   const dlInfo = S.dl && S.dl.days ? (() => { const ks = Object.keys(S.dl.days).sort(); return ks.length ? t('dlRange', { a: fmtDate(fromKey(ks[0]), { day: 'numeric', month: 'short' }), b: fmtDate(fromKey(ks[ks.length - 1]), { day: 'numeric', month: 'short', year: 'numeric' }), n: esc(S.dl.name) }) : ''; })() : t('dlNoData');
@@ -48,8 +48,8 @@ function settingsHtml() {
 
   <div class="set-sec"><h4>${t('sLang')}</h4><div class="set-box"><div class="flags">${[['de', 'Deutsch'], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية']].map(([k, n]) => `<button data-lang="${k}" class="${S.lang === k ? 'on' : ''}">${FLAGS[k]}${n}</button>`).join('')}</div></div></div>
 
-  <div class="set-sec"><h4>${t('sDesign')}</h4><div class="set-box">
-    <div class="set-row set-head" style="border-top:0"><span class="grow"><b>${t('background')}</b></span></div>
+  <div class="set-sec"><h4>${t('sDesign')}</h4><div class="set-box"><details class="fold help-all" id="designAll" ${DESIGN_OPEN ? 'open' : ''}><summary>${icon('palette')}<span class="grow">${t('designAll')}<small>${t('th_' + S.theme)} · ${t('ic_' + S.appIcon)}</small></span></summary><div class="design-in">
+    <div class="set-row set-head"><span class="grow"><b>${t('background')}</b></span></div>
     <div class="swatches">${Object.entries(THEMES).map(([k, [a, b]]) => `<button data-theme="${k}" class="${S.theme === k ? 'on' : ''}"><i style="background:linear-gradient(160deg,${a},${b})${k === 'oled' ? ';border-color:#333' : ''}"></i>${t('th_' + k)}</button>`).join('')}</div>
     <div class="set-row set-head"><span class="grow"><b>${t('appIcon')}</b><span>${t('appIconSub')}</span></span></div>
     <div class="swatches">${APP_ICONS.map(k => `<button data-icon="${k}" class="${S.appIcon === k ? 'on' : ''}"><i style="background:url(icons/alt/${k}-180.png) center/cover"></i>${t('ic_' + k)}</button>`).join('')}</div>
@@ -58,7 +58,7 @@ function settingsHtml() {
     <div class="set-row set-head"><span class="grow"><b>${t('compassDesign')}</b></span></div>
     <div class="design-row" style="padding:10px 12px">${COMPASS_DESIGNS.map(d => `<button data-cd="${d}" class="${S.compass === d ? 'on' : ''}">${compassSvg(d, 62)}</button>`).join('')}</div>
     <div class="set-row" style="border-top:1px solid var(--line)"><span class="grow"><b>${t('tasbihBg')}</b></span><select data-sel="tasbihBg"><option value="black" ${S.tasbihBg === 'black' ? 'selected' : ''}>${t('black')}</option><option value="theme" ${S.tasbihBg === 'theme' ? 'selected' : ''}>${t('appDesign')}</option></select></div>
-  </div></div>
+  </div></details></div></div>
 
   <div class="set-sec"><h4>${t('sMadhab')}</h4><div class="set-box">
     <div class="set-row"><span class="grow"><b>${t('madhabL')}</b><span>${t('madhabSub')}</span></span><select data-sel="madhab">${S.madhab ? '' : `<option value="" selected>–</option>`}${MADHAB_KEYS.map(k => `<option value="${k}" ${S.madhab === k ? 'selected' : ''}>${madhabName(k)}</option>`).join('')}</select></div>
@@ -73,7 +73,7 @@ function settingsHtml() {
     <div class="set-row"><span class="grow"><b>${t('timeSource')}</b></span><div class="seg" style="width:62%"><button data-src="calc" class="${S.timeSource === 'calc' ? 'on' : ''}">${t('srcCalc')}</button><button data-src="dl" class="${S.timeSource === 'dl' ? 'on' : ''}">${t('srcDl')}</button></div></div>
     <div class="set-row"><span class="grow"><b>${t('method')}</b></span><select data-sel="method">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}" ${S.method === k ? 'selected' : ''}>${k === 'diyanet_eu' ? 'Diyanet (' + t('diyAuto') + ')' : m.label}</option>`).join('')}</select></div>
     <div class="set-row"><span class="grow"><b>${t('asrCalc')}</b></span><select data-sel="asr"><option value="standard" ${S.asr === 'standard' ? 'selected' : ''}>${t('asrStd')}</option><option value="hanafi" ${S.asr === 'hanafi' ? 'selected' : ''}>${t('asrHan')}</option></select></div>
-    <div class="set-row"><span class="grow"><b>${t('prayerNames')}</b></span><select data-sel="pnames">${[['tr', 'Türkçe (Sabah, Öğle…)'], ['latin', 'Fajr, Dhuhr…'], ['ar', 'العربية'], ['de', 'Deutsch']].map(([k, n]) => `<option value="${k}" ${S.pnames === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="set-row"><span class="grow"><b>${t('prayerNames')}</b></span><select data-sel="pnames">${[['auto', t('pnAuto')], ['tr', 'Türkçe (Sabah, Öğle…)'], ['latin', 'Fajr, Dhuhr…'], ['ar', 'العربية'], ['de', 'Deutsch']].map(([k, n]) => `<option value="${k}" ${S.pnames === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <details class="help"><summary>${t('adjust')}</summary><div>${t('adjustSub')}${PKEYS.map(k => `<div class="set-row" style="padding:8px 0"><span class="grow"><b>${pname(k)}</b></span><div class="adj"><button data-adj="${k}|-1">−</button><b>${S.adj[k] > 0 ? '+' : ''}${S.adj[k]} min</b><button data-adj="${k}|1">+</button></div></div>`).join('')}</div></details>
     <details class="help" ${S.timeSource === 'dl' ? 'open' : ''}><summary>${t('dlTimes')}</summary><div>
       <p style="margin-top:0">${t('dlTimesSub')}</p><p><b style="color:var(--fg)">${dlInfo}</b></p>
@@ -139,6 +139,7 @@ const EZ = 'https://ezanvakti.emushaf.net';
 async function ezGet(path) { const r = await fetch(EZ + path, { mode: 'cors' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 function bindSettings(b) {
   const ha = $('#helpAll', b); if (ha) ha.ontoggle = () => { HELP_OPEN = ha.open; };
+  const da = $('#designAll', b); if (da) da.ontoggle = () => { DESIGN_OPEN = da.open; };
   const rerender = (all = true) => { save(); applyTheme(); if (all) renderAll(); refreshSettings && refreshSettings(); };
   $('#sName', b).onchange = e => { S.name = e.target.value.trim(); rerender(); };
   $$('[data-lang]', b).forEach(x => x.onclick = () => { S.lang = x.dataset.lang; setSheet.el.querySelector('.sh-h h3').textContent = t('settings'); rerender(); });

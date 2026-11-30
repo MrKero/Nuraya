@@ -10,7 +10,9 @@ const PNAMES = {
 };
 const SUNSET_SVG = '<svg class="pe" viewBox="0 0 28 24" aria-hidden="true"><defs><linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient><linearGradient id="mtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8f6f"/><stop offset="1" stop-color="#2c5443"/></linearGradient></defs><g stroke="#ffb54d" stroke-width="1.6" stroke-linecap="round"><path d="M14 2.2v2.4M6.6 5.3l1.6 1.7M21.4 5.3l-1.6 1.7M3.2 11.6h2.3M22.5 11.6h2.3"/></g><circle cx="14" cy="13" r="6.2" fill="url(#sunG)"/><path d="M0 22.5 8.2 11.8l4.2 4.6 4.4-6.4L28 22.5z" fill="url(#mtG)"/><path d="M8.2 11.8 10.3 14.5 9.1 14.3 8.2 15.4 7.4 14.2 6.4 14.4z" fill="#e9f3ee"/><path d="M16.8 10l2.6 3.9-1.4-.2-1.2 1.3-1-1.4-1.3.3z" fill="#e9f3ee"/></svg>';
 const PEMOJI = { fajr: '✨', sunrise: '🌅', dhuhr: '☀️', asr: '🌤️', maghrib: SUNSET_SVG, isha: '🌙' };
-const pname = k => (PNAMES[S.pnames] || PNAMES.tr)[k];
+// „auto“: Gebetsnamen passend zur App-Sprache
+const pnSet = () => S.pnames && S.pnames !== 'auto' && PNAMES[S.pnames] ? S.pnames : ({ de: 'de', en: 'latin', tr: 'tr', ar: 'ar' }[S.lang] || 'tr');
+const pname = k => PNAMES[pnSet()][k];
 
 const METHODS = {
   diyanet_eu: { label: 'Diyanet (automatisch)', make: () => { const p = adhan.CalculationMethod.Other(); p.fajrAngle = 18; p.ishaAngle = 17; p.methodAdjustments = { fajr: 0, sunrise: -3, dhuhr: 0, asr: 1, maghrib: 3, isha: -3 }; return p; } },
@@ -207,13 +209,11 @@ registerSection('prayer', {
     }
     const T = getTimes(prayerDay), st = prayerState(now);
     const sef = isSeferi(prayerDay), KR = kerahatFor(prayerDay);
-    // Kerâhet-Zeile (nur Hanafi): ⛔ von–bis
-    const kRow = x => `<div class="pr kerahat ${now >= x.from && now < x.to ? 'act' : ''}"><span class="pn">⛔ ${t(x.k)}</span><span class="pt">${fmtTime(x.from, T.tz)}–${fmtTime(x.to, T.tz)}</span></div>`;
     const rows = PKEYS.map(k => {
-      if (k === 'sunrise') return `<div class="pr sun"><span class="pn">${pname(k)}</span><span class="pt">${fmtTime(T[k], T.tz)}</span></div>` + (KR[0] ? kRow(KR[0]) : '');
+      if (k === 'sunrise') return `<div class="pr sun"><span class="pn">${pname(k)}${KR.length ? kInfoBtn(prayerDay) : ''}</span><span class="pt">${fmtTime(T[k], T.tz)}</span></div>`;
       const isNow = prayerDay === st.curDay && st.cur === k, past = T[k] < now;
       const rk = sef && (k === 'dhuhr' || k === 'asr' || k === 'isha') ? `<span class="rk">${t('rk2')}</span>` : '';
-      return (k === 'dhuhr' && KR[1] ? kRow(KR[1]) : '') + (k === 'maghrib' && KR[2] ? kRow(KR[2]) : '') + `<div class="pr ${isNow ? 'now' : ''} ${past ? 'past' : ''}">${chkHtml(prayerDay, k, T[k] > now)}
+      return `<div class="pr ${isNow ? 'now' : ''} ${past ? 'past' : ''}">${chkHtml(prayerDay, k, T[k] > now)}
         <span class="pn">${pname(k)} <em>${PEMOJI[k]}</em>${rk}</span>${isNow ? `<span class="badge">${t('now')}</span>` : ''}<span class="pt">${fmtTime(T[k], T.tz)}</span></div>`;
     }).join('');
     const src = T.src === 'dl' ? t('srcDl') : methodLabel(locFor(prayerDay || prayerDayKey()));
@@ -221,7 +221,7 @@ registerSection('prayer', {
         <div class="muted small" style="margin-top:3px">${hijriStr(sel)} ${t('ah')}</div></div>${prayerDay !== prayerDayKey() ? `<button class="pill today-btn" data-today>${icon('cal')}<span>${t('today')}</span></button>` : ''}</div>
       <div class="dstrip" id="dstrip">${strip}</div>
       <div class="chip-row" style="margin:8px 0 14px"><button class="pill" data-loc>${icon(T.place !== S.loc.name ? 'cal' : 'pin')}<span>${esc(T.place)}${T.place !== S.loc.name ? ' · ' + t('trip') : ''}</span></button><span class="pill"><span>${esc(src)}</span></span></div>
-      <div class="plist">${rows}</div>`;
+      <div class="plist ${pnSet() === 'de' ? 'long' : ''}">${rows}</div>`;
   },
   after(el) {
     $$('[data-day]', el).forEach(b => b.onclick = () => { prayerDay = b.dataset.day; renderPage('prayer'); });
@@ -249,7 +249,7 @@ registerSection('prayer', {
         <div class="muted small">${t('noPrayerNow')}</div></div>`;
     }
     const kn = kerahatNow(now);
-    return `<div class="card timer"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}</div>${kn ? kerahatBanner(kn) : ''}`;
+    return `<div class="card timer ${kn ? 'krh' : ''}"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}${kn ? kInfoBtn(todayKey(), 'corner') : ''}</div>`;
   },
 });
 registerSection('prayer', {
@@ -345,22 +345,19 @@ registerSection('prayer', {
 });
 
 /* ---------------- Start-Karte „Aktuelles Gebet“ ---------------- */
-function kerahatBanner(x, inCard) {
-  return `<div class="kerahat-b ${inCard ? 'in' : ''}">⛔ <span class="grow"><b>${t('kerahatNow')}</b> · ${t('kerahatUntil', { t: fmtTime(x.to, locFor(todayKey()).tz) })}${x.k === 'kSunset' ? '<br><span class="tiny">' + t('kerahatAsrOk') + '</span>' : ''}</span></div>`;
-}
 function prayerNowCard() {
   const now = new Date(), st = prayerState(now), tk = todayKey(), T = st.T;
+  const kn = kerahatNow(now), ki = kn ? kInfoBtn(tk) : ''; // Kerâhet: Zähler rot + kleines ⓘ
   const head = st.cur
     ? `<div class="row"><div class="grow"><div class="muted small">${t('currentPrayer')}</div><div style="font-size:26px;font-weight:800;margin-top:2px">${pname(st.cur)} ${PEMOJI[st.cur]} <span class="badge" style="vertical-align:4px">${t('now')}</span></div></div>
-       <div style="text-align:end"><div class="muted small">${t('endsIn')}</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums" data-countdown="${+st.curEnd}">${fmtDur(st.curEnd - now)}</div></div></div>`
+       <div style="text-align:end"><div class="muted small">${t('endsIn')}${ki}</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums" data-countdown="${+st.curEnd}">${fmtDur(st.curEnd - now)}</div></div></div>`
     : `<div class="row"><div class="grow"><div class="muted small">${t('nextPrayer')}</div><div style="font-size:26px;font-weight:800;margin-top:2px">${pname(st.next)} ${PEMOJI[st.next]}</div></div>
-       <div style="text-align:end"><div class="muted small">${t('startsIn')}</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums" data-countdown="${+st.nextAt}">${fmtDur(st.nextAt - now)}</div></div></div>`;
+       <div style="text-align:end"><div class="muted small">${t('startsIn')}${ki}</div><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums" data-countdown="${+st.nextAt}">${fmtDur(st.nextAt - now)}</div></div></div>`;
   // Ein Gebetstag reicht von Sabah bis zum nächsten Sabah: nach Mitternacht gehört Yatsı noch zum Vortag
   const dk = prayerDayKey(now), D = getTimes(dk), prev = dk !== tk;
   const mini = FARD.map(k => `<div style="flex:1;text-align:center">${chkHtml(dk, k, D[k] > now)}
       <div class="tiny" style="margin-top:4px;color:${st.cur === k ? 'var(--fg)' : ''}">${pname(k)}</div><div class="tiny">${fmtTime(D[k], D.tz)}</div></div>`).join('');
-  const kn = kerahatNow(now);
-  return `<div class="card">${head}${kn ? kerahatBanner(kn, true) : ''}${prev ? `<div class="tiny" style="margin-top:12px">${t('prayerDayPrev', { d: fmtDate(fromKey(dk), { weekday: 'long', day: 'numeric', month: 'short' }) })}</div>` : ''}<div class="row" style="margin-top:${prev ? 8 : 16}px;gap:4px">${mini}</div></div>`;
+  return `<div class="card pnow ${kn ? 'krh' : ''}">${head}${prev ? `<div class="tiny" style="margin-top:12px">${t('prayerDayPrev', { d: fmtDate(fromKey(dk), { weekday: 'long', day: 'numeric', month: 'short' }) })}</div>` : ''}<div class="row" style="margin-top:${prev ? 8 : 16}px;gap:4px">${mini}</div></div>`;
 }
 
 /* ---------------- Standort, gespeicherte Orte, Reisen ---------------- */

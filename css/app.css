@@ -159,7 +159,9 @@ html[data-theme="babyblau"] .plist .pr.now,html[data-theme="weiss"] .plist .pr.n
 .chk.ok i{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .chk.kaza i{background:var(--warn);border-color:var(--warn);color:#2b1700}
 .chk:disabled{opacity:.35}
-.pn{font-size:19px;font-weight:650;flex:1;display:flex;align-items:center;gap:8px}
+.pn{font-size:19px;font-weight:650;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0}
+.plist.long .pn{font-size:17px}
+.plist .pt,.plist .badge{flex:none}
 .pn em{font-style:normal;font-size:18px}
 .pt{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
 .timer{display:flex;align-items:center;gap:14px}
@@ -362,10 +364,10 @@ html[dir="rtl"] .ay .tr,html[dir="rtl"] .ay .de{text-align:start}
 .swatches button.on{color:var(--fg)}
 details.help{border-bottom:1px solid var(--line)}
 details.help:last-child{border-bottom:0}
-details.help summary{list-style:none;padding:14px;font-weight:600;display:flex;align-items:center;gap:10px}
-details.help summary::-webkit-details-marker{display:none}
-details.help summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:rotate(45deg);transition:.2s}
-details.help[open] > summary::after{transform:rotate(-135deg)}
+details.help summary,details.fold > summary{list-style:none;padding:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+details.help summary::-webkit-details-marker,details.fold > summary::-webkit-details-marker{display:none}
+details.help summary::after,details.fold > summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:rotate(45deg);transition:.2s}
+details.help[open] > summary::after,details.fold[open] > summary::after{transform:rotate(-135deg)}
 details.help div{padding:0 14px 14px;color:var(--fg2);font-size:14.5px;line-height:1.5}
 .adj{display:flex;align-items:center;gap:6px}
 .adj button{width:34px;height:34px;border-radius:10px;background:var(--card2);font-size:18px;font-weight:700}
@@ -514,11 +516,24 @@ details.help-all > .help-in details.help div{padding:0 14px 14px 0}
 .tr-list{margin:10px 0 0;padding-inline-start:18px;line-height:1.45;font-size:14.5px;color:var(--fg2)}
 .tr-list li{margin:4px 0}.tr-list b{color:var(--fg)}
 .pr .rk{display:inline-block;white-space:nowrap;margin-inline-start:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);vertical-align:2px}
-.pr.kerahat{min-height:0;padding:6px 14px;background:none;border:1px dashed color-mix(in srgb,#e0605a 45%,transparent);color:var(--fg2);font-size:13.5px}
-.pr.kerahat .pn{font-weight:600}.pr.kerahat .pt{font-size:13.5px;font-weight:600}
-.pr.kerahat.act{background:rgba(224,96,90,.14);color:var(--fg)}
-.kerahat-b{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(224,96,90,.14);font-size:14px;line-height:1.4}
-.kerahat-b.in{margin-top:12px}
+/* Kerâhet: kleines ⓘ + Fenster; Zähler wird rot */
+.ki-btn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-inline-start:7px;padding:0;border-radius:50%;border:1.3px solid var(--fg3);background:none;color:var(--fg2);font:italic 700 11px/1 Georgia,serif;vertical-align:1px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.ki-btn::after{content:'';position:absolute;inset:-10px}
+.ki-btn.corner{position:absolute;top:12px;inset-inline-end:12px;margin:0}
+.timer{position:relative}
+.krh .ki-btn{border-color:color-mix(in srgb,var(--danger) 70%,transparent);color:var(--danger)}
+.krh [data-countdown]{color:var(--danger)}
+.card.timer.krh{background:color-mix(in srgb,var(--danger) 9%,var(--card))}
+.timer.krh .ring-wrap circle[stroke="var(--accent)"]{stroke:var(--danger)}
+.kpop{position:fixed;z-index:70;background:var(--sheet);color:var(--fg);border-radius:18px;padding:14px 16px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--fg) 8%,transparent);font-size:14px;line-height:1.45;opacity:0;transform:scale(.96);transform-origin:top center;transition:opacity .18s,transform .18s}
+.kpop.show{opacity:1;transform:none}
+.kpop .kp-t{font-weight:800;font-size:15.5px;margin-bottom:8px}
+.kpop .kp-now{color:var(--danger);font-weight:700;font-size:13.5px;margin:-2px 0 8px}
+.kpop .kp-r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 8%,transparent)}
+.kpop .kp-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpop .kp-r.act{color:var(--danger)}
+.kpop p{margin:9px 0 0;color:var(--fg2);font-size:13px}
+.kpop .kp-more{display:block;margin:8px 0 0 auto;padding:6px 0;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
 .warn-card{background:rgba(240,170,60,.12);font-size:14px;line-height:1.5}
 .tr-h{margin:20px 6px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
 .tr-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:440px}
@@ -535,3 +550,7 @@ details.help-all > .help-in details.help div{padding:0 14px 14px 0}
 .set-row.mz.on .radio{border:6px solid var(--accent)}
 .flags{flex-wrap:wrap}.flags button{flex:1 1 calc(25% - 10px);min-width:70px}
 .tr-tbl td:nth-child(2){white-space:nowrap}
+
+/* Design-Abschnitt aufklappbar wie „Erklärung & Bedienung“ */
+details.help-all > .design-in{border-top:1px solid var(--line);padding:0;margin:0;color:var(--fg);font-size:inherit;line-height:normal}
+@media (max-width:400px){.plist.long .pr.now .pn em{display:none}}
