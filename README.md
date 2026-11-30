@@ -10,10 +10,11 @@ Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 
 ## Funktionen
 - **Start:** Heute gesagte Dhikr, aktuelles Gebet mit Countdown, Koran fortsetzen, Tasbih, nächster besonderer Tag
-- **Gebet:** Gebetszeiten weltweit (offline berechnet, optional Diyanet-Download), Reisen im Voraus planen, Abhaken mit Kaza und Nachtragen, Erinnerung an nicht Eingetragenes, Woche/Monat, Statistik, Qibla-Kompass
-- **Koran:** Arabisch (Uthmani), türkische Aussprache, deutsche Übersetzung (Bubenheim & Elyas), Lesezeichen, Audio (Alafasy, 128 kbps) mit Live-Mitlesen, Wiederholen, Auto-Blättern, Restzeit bis Sure- und Koran-Ende, Lesedesigns Weiß/Schwarz/Papier
+- **Gebet:** Gebetszeiten weltweit (offline berechnet, Diyanet automatisch Europa/Türkei, optional Diyanet-Download), Reisen im Voraus planen, Abhaken mit Kaza und Nachtragen, Erinnerung an nicht Eingetragenes, Woche/Monat, Statistik, Qibla-Kompass, Moscheen in der Nähe (OpenStreetMap)
+- **Rechtsschule & Reise:** Hanafi, Maliki, Schafii oder Hanbali wählen, Heimatort festlegen – die App zeigt Entfernung (Luftlinie), ob gekürzt werden muss/darf, ob Zusammenlegen erlaubt ist und wie lange noch; Kerâhet-Zeiten für Hanafi; alle Regeln mit Quellen
+- **Koran:** Arabisch in vier Schriften mit Tajwîd-Farben, Aussprache, Übersetzung Deutsch (Bubenheim & Elyas), Türkisch (Diyanet) und Englisch (Saheeh International), Lesezeichen, Audio (20 Rezitatoren, ganzer Koran offline) mit Live-Mitlesen, Wiederholen, Auto-Blättern, Restzeit bis Sure- und Koran-Ende, Lesedesigns Weiß/Schwarz/Papier
 - **Kalender:** Hidschri-Monat, Kandil-Nächte, Feiertage
-- Bearbeitungsmodus (Stift), 7 Hintergründe, Perlen- und Kompass-Designs, Deutsch/Türkisch/Arabisch
+- Bearbeitungsmodus (Stift), 8 Hintergründe, Perlen- und Kompass-Designs, Glas-Tableiste, Deutsch/Türkisch/Englisch/Arabisch
 
 ## Ordner
 - `index.html`, `css/`, `js/` – die App

@@ -1,8 +1,8 @@
 /* Nuraya – Service Worker: alles offline verfügbar */
-const VERSION = 'nur-v2.2.2';
+const VERSION = 'nur-v2.3.0';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/i18n.js', 'js/cities.js', 'js/core.js', 'js/glasstab.js', 'js/calendar.js', 'js/prayer.js', 'js/tasbih.js', 'js/quran.js', 'js/names.js', 'js/zakat.js', 'js/mosques.js', 'js/tajtag.js', 'js/tajweed.js', 'js/settings.js',
+  'js/i18n.js', 'js/i18n-en.js', 'js/cities.js', 'js/core.js', 'js/glasstab.js', 'js/calendar.js', 'js/prayer.js', 'js/tasbih.js', 'js/quran.js', 'js/names.js', 'js/zakat.js', 'js/mosques.js', 'js/travel.js', 'js/tajtag.js', 'js/tajweed.js', 'js/settings.js',
   'lib/adhan.min.js', 'lib/fflate.min.js', 'lib/tz-lookup.js', 'data/cities.json',
   'fonts/amiri-quran.woff2', 'fonts/aref-ruqaa.woff2', 'fonts/reem-kufi.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -13,7 +13,7 @@ for (let i = 1; i <= 114; i++) CORE.push('data/quran/' + String(i).padStart(3, '
 
 // Schriftarten & Koran-Skripte: eigener, versionsunabhängiger Speicher – wird nur einmal geladen
 const EXTRA_CACHE = 'nur-extra-1';
-const EXTRA = ['data/scripts/standard.json', 'data/scripts/indopak.json', 'data/scripts/plain.json', 'data/scripts/tr-diyanet.json', 'fonts/kfgqpc-hafs.woff2', 'fonts/indopak.woff2'];
+const EXTRA = ['data/scripts/standard.json', 'data/scripts/indopak.json', 'data/scripts/plain.json', 'data/scripts/tr-diyanet.json', 'data/scripts/en-sahih.json', 'fonts/kfgqpc-hafs.woff2', 'fonts/indopak.woff2'];
 const fillExtra = () => caches.open(EXTRA_CACHE).then(c => Promise.all(EXTRA.map(u => c.match(u).then(r => r || c.add(u).catch(() => {})))));
 self.addEventListener('install', e => {
   // jede Datei einzeln, bei Netzwacklern bis zu 3 Versuche – ein einzelner Fehler soll das Update nicht abbrechen

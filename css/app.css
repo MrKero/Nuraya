@@ -509,3 +509,29 @@ details.help-all > summary small{display:block;font-weight:500;font-size:12.5px;
 details.help-all > .help-in{padding:0;border-top:1px solid var(--line);margin:0 0 0 14px;color:var(--fg);font-size:inherit;line-height:normal}
 details.help-all > .help-in details.help summary{font-size:15px;padding:12px 14px 12px 0}
 details.help-all > .help-in details.help div{padding:0 14px 14px 0}
+/* ---------- Reise-Status & Kerâhet ---------- */
+.card.travel.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.tr-list{margin:10px 0 0;padding-inline-start:18px;line-height:1.45;font-size:14.5px;color:var(--fg2)}
+.tr-list li{margin:4px 0}.tr-list b{color:var(--fg)}
+.pr .rk{display:inline-block;white-space:nowrap;margin-inline-start:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);vertical-align:2px}
+.pr.kerahat{min-height:0;padding:6px 14px;background:none;border:1px dashed color-mix(in srgb,#e0605a 45%,transparent);color:var(--fg2);font-size:13.5px}
+.pr.kerahat .pn{font-weight:600}.pr.kerahat .pt{font-size:13.5px;font-weight:600}
+.pr.kerahat.act{background:rgba(224,96,90,.14);color:var(--fg)}
+.kerahat-b{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(224,96,90,.14);font-size:14px;line-height:1.4}
+.kerahat-b.in{margin-top:12px}
+.warn-card{background:rgba(240,170,60,.12);font-size:14px;line-height:1.5}
+.tr-h{margin:20px 6px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.tr-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:440px}
+.tr-tbl th,.tr-tbl td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.tr-tbl tr:last-child th,.tr-tbl tr:last-child td{border-bottom:0}
+.tr-tbl tr.me{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.src-list a{display:block;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.src-list a:last-child{border-bottom:0}
+.src-list a span{display:block;font-size:12px;color:var(--fg2);margin-top:2px}
+.onb h2{font-size:26px;margin:8px 0 6px}.onb .muted{line-height:1.5}
+.onb-logo{width:76px;height:76px;border-radius:20px;display:block;margin:10px 0 6px;box-shadow:var(--shadow)}
+.onb-dots{display:flex;gap:6px;justify-content:center;margin-top:18px}.onb-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.onb-dots i.on{background:var(--accent);width:18px;border-radius:9px}
+.set-row.mz .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--fg3);flex:none}
+.set-row.mz.on .radio{border:6px solid var(--accent)}
+.flags{flex-wrap:wrap}.flags button{flex:1 1 calc(25% - 10px);min-width:70px}
+.tr-tbl td:nth-child(2){white-space:nowrap}
