@@ -153,13 +153,15 @@ function openOnboarding(force) {
     if (step === 1) box.innerHTML = `<h2>${t('onbMadhab')}</h2><p class="muted">${t('onbMadhabT')}</p>
       <div class="set-box">${MADHAB_KEYS.map(k => `<button class="set-row mz ${draft.madhab === k ? 'on' : ''}" data-mz="${k}" style="width:100%"><span class="grow" style="text-align:start"><b>${madhabName(k)}</b><span>${t('mzSub_' + k)}</span></span><span class="radio"></span></button>`).join('')}</div>
       <p class="tiny" style="margin:10px 4px">${t('onbMadhabNote')}</p>
-      <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-prev>${t('back')}</button><button class="btn pri grow" data-next ${draft.madhab ? '' : 'disabled'}>${t('next')}</button></div>${dots}`;
+      <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-prev>${t('back')}</button><button class="btn pri grow" data-next ${draft.madhab ? '' : 'disabled'}>${t('next')}</button></div>
+      <button class="btn-link" data-skipm>${t('onbSkip')}</button>${dots}`;
     if (step === 2) box.innerHTML = `<h2>${t('onbHome')}</h2><p class="muted">${t('onbHomeT')}</p>
       <div class="card row" style="margin:12px 0">${icon('home')}<div class="grow"><div class="muted small">${t('homeLocL')}</div><b style="font-size:17px">${placeLabel(draft.home)}</b></div></div>
       <button class="btn full" data-gps>${icon('gps')} ${t('useGps')}</button>
       <div class="search" style="margin-top:10px">${icon('search')}<input id="onbQ" placeholder="${t('searchCity')}" autocomplete="off"></div><div id="onbL"></div>
       <p class="tiny" style="margin:10px 4px">${t('trAirLong', { m: TRAVEL_MAYBE_KM })}</p>
-      <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-prev>${t('back')}</button><button class="btn pri grow" data-done>${t('onbDone')}</button></div>${dots}`;
+      <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-prev>${t('back')}</button><button class="btn pri grow" data-done>${t('onbDone')}</button></div>
+      <button class="btn-link" data-skiph>${t('onbSkip')}</button>${dots}`;
     bind();
   };
   const bind = () => {
@@ -170,11 +172,15 @@ function openOnboarding(force) {
     const p = $('[data-prev]', b); if (p) p.onclick = () => { step--; draw(); };
     const g = $('[data-gps]', b); if (g) g.onclick = async () => { try { draft.home = await gpsPlace(); draw(); } catch (e) { toast(navigator.geolocation ? t('gpsDenied') : t('gpsNo')); } };
     const q = $('#onbQ', b); if (q) q.oninput = () => cityResults(q.value, $('#onbL', b), P => { draft.home = P; draw(); });
-    const d = $('[data-done]', b); if (d) d.onclick = () => {
-      S.lang = draft.lang; S.madhab = draft.madhab; S.home = draft.home; S.onboarded = 1;
-      if (!S.loc || !S.loc.lat) S.loc = draft.home;
-      clearTimes(); save(); v.close(); applyTheme(); renderAll(); toast(t('onbSaved'));
+    // Rechtsschule und Heimatort sind freiwillig – später in den Einstellungen nachholbar
+    const sm = $('[data-skipm]', b); if (sm) sm.onclick = () => { draft.madhab = ''; step++; draw(); };
+    const finish = home => {
+      S.lang = draft.lang; S.madhab = draft.madhab; S.home = home; S.onboarded = 1;
+      if (home && (!S.loc || !S.loc.lat)) S.loc = home;
+      clearTimes(); save(); v.close(); applyTheme(); renderAll(); toast(t(draft.madhab && home ? 'onbSaved' : 'onbLater'));
     };
+    const d = $('[data-done]', b); if (d) d.onclick = () => finish(draft.home);
+    const sh = $('[data-skiph]', b); if (sh) sh.onclick = () => finish(null);
   };
   draw();
 }
@@ -196,9 +202,11 @@ function openHomePicker(done) {
     <button class="btn full" data-gps>${icon('gps')} ${t('useGps')}</button>
     <button class="btn full" style="margin-top:8px" data-cur>${icon('pin')} ${t('homeUseCur', { n: esc(S.loc.name) })}</button>
     <div class="search" style="margin-top:10px">${icon('search')}<input id="hpQ" placeholder="${t('searchCity')}" autocomplete="off"></div><div id="hpL"></div>
-    <p class="tiny" style="margin:10px 4px">${t('trAirLong', { m: TRAVEL_MAYBE_KM })}</p>`);
+    <p class="tiny" style="margin:10px 4px">${t('trAirLong', { m: TRAVEL_MAYBE_KM })}</p>
+    ${S.home ? `<button class="btn full" style="margin-top:6px;color:var(--danger)" data-rmhome>${icon('trash')} ${t('homeRemove')}</button>` : ''}`);
   const set = P => { S.home = P; save(); sh.close(); renderAll(); toast(t('homeSet', { n: P.name })); done && done(); };
   $('[data-gps]', sh.body).onclick = async () => { try { set(await gpsPlace()); } catch (e) { toast(navigator.geolocation ? t('gpsDenied') : t('gpsNo')); } };
   $('[data-cur]', sh.body).onclick = () => set({ ...S.loc });
+  const rm = $('[data-rmhome]', sh.body); if (rm) rm.onclick = () => { S.home = null; save(); sh.close(); renderAll(); done && done(); };
   $('#hpQ', sh.body).oninput = e => cityResults(e.target.value, $('#hpL', sh.body), set);
 }

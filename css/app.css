@@ -160,7 +160,6 @@ html[data-theme="babyblau"] .plist .pr.now,html[data-theme="weiss"] .plist .pr.n
 .chk.kaza i{background:var(--warn);border-color:var(--warn);color:#2b1700}
 .chk:disabled{opacity:.35}
 .pn{font-size:19px;font-weight:650;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0}
-.plist.long .pn{font-size:17px}
 .plist .pt,.plist .badge{flex:none}
 .pn em{font-style:normal;font-size:18px}
 .pt{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -553,4 +552,17 @@ details.help-all > .help-in details.help div{padding:0 14px 14px 0}
 
 /* Design-Abschnitt aufklappbar wie „Erklärung & Bedienung“ */
 details.help-all > .design-in{border-top:1px solid var(--line);padding:0;margin:0;color:var(--fg);font-size:inherit;line-height:normal}
-@media (max-width:400px){.plist.long .pr.now .pn em{display:none}}
+
+/* Bestätigung mit Zeitsperre (Zurücksetzen) */
+.cdlg-bd{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px;opacity:0;transition:opacity .2s}
+.cdlg-bd.show{opacity:1}
+.cdlg{width:100%;max-width:340px;background:var(--sheet);color:var(--fg);border-radius:22px;padding:20px 18px 14px;box-shadow:0 16px 50px rgba(0,0,0,.4);transform:scale(.95);transition:transform .2s}
+.cdlg-bd.show .cdlg{transform:none}
+.cdlg .cd-t{font-size:18px}
+.cdlg p{margin:8px 0 16px;color:var(--fg2);font-size:14.5px;line-height:1.45}
+.cdlg .cd-ok{background:var(--danger);color:#fff;border-color:transparent;font-variant-numeric:tabular-nums}
+.cdlg .cd-ok:disabled{opacity:.45}
+.cdlg .cd-no{margin-top:8px}
+.pill.trv{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.page .sec{scroll-margin-top:calc(var(--sat) + 10px)}
+.btn-link{display:block;margin:14px auto 0;padding:8px 10px;background:none;border:0;color:var(--fg2);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

@@ -11,7 +11,7 @@ const PNAMES = {
 const SUNSET_SVG = '<svg class="pe" viewBox="0 0 28 24" aria-hidden="true"><defs><linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient><linearGradient id="mtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8f6f"/><stop offset="1" stop-color="#2c5443"/></linearGradient></defs><g stroke="#ffb54d" stroke-width="1.6" stroke-linecap="round"><path d="M14 2.2v2.4M6.6 5.3l1.6 1.7M21.4 5.3l-1.6 1.7M3.2 11.6h2.3M22.5 11.6h2.3"/></g><circle cx="14" cy="13" r="6.2" fill="url(#sunG)"/><path d="M0 22.5 8.2 11.8l4.2 4.6 4.4-6.4L28 22.5z" fill="url(#mtG)"/><path d="M8.2 11.8 10.3 14.5 9.1 14.3 8.2 15.4 7.4 14.2 6.4 14.4z" fill="#e9f3ee"/><path d="M16.8 10l2.6 3.9-1.4-.2-1.2 1.3-1-1.4-1.3.3z" fill="#e9f3ee"/></svg>';
 const PEMOJI = { fajr: '✨', sunrise: '🌅', dhuhr: '☀️', asr: '🌤️', maghrib: SUNSET_SVG, isha: '🌙' };
 // „auto“: Gebetsnamen passend zur App-Sprache
-const pnSet = () => S.pnames && S.pnames !== 'auto' && PNAMES[S.pnames] ? S.pnames : ({ de: 'de', en: 'latin', tr: 'tr', ar: 'ar' }[S.lang] || 'tr');
+const pnSet = () => S.pnames && S.pnames !== 'auto' && PNAMES[S.pnames] ? S.pnames : ({ en: 'latin', ar: 'ar' }[S.lang] || 'tr');
 const pname = k => PNAMES[pnSet()][k];
 
 const METHODS = {
@@ -194,6 +194,26 @@ function ringSvg(frac, size = 42, stroke = 4, kaza = 0) {
 function dayCounts(key) { let ok = 0, kz = 0; FARD.forEach(k => { const v = pstat(key, k); if (v === 1) ok++; if (v === 2) kz++; }); return { ok, kz }; }
 
 /* ---------------- Abschnitte im Reiter „Gebet“ ---------------- */
+/* Timer steht standardmäßig ganz oben */
+registerSection('prayer', {
+  id: 'timer', title: () => t('secTimer'),
+  render() {
+    const now = new Date(), st = prayerState(now);
+    let main = '', frac = 0;
+    if (st.cur) {
+      frac = (now - st.curStart) / (st.curEnd - st.curStart);
+      main = `<div class="grow"><div class="muted small">${t('timeLeftFor', { p: pname(st.cur) })}</div>
+        <div class="clock" data-countdown="${+st.curEnd}">${fmtDur(st.curEnd - now)}</div>
+        <div class="muted small">${t('nextAt', { p: pname(st.next), t: fmtTime(st.nextAt, st.T.tz) })}</div></div>`;
+    } else {
+      main = `<div class="grow"><div class="muted small">${t('untilNext', { p: pname(st.next) })}</div>
+        <div class="clock" data-countdown="${+st.nextAt}">${fmtDur(st.nextAt - now)}</div>
+        <div class="muted small">${t('noPrayerNow')}</div></div>`;
+    }
+    const kn = kerahatNow(now);
+    return `<div class="card timer ${kn ? 'krh' : ''}"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}${kn ? kInfoBtn(todayKey(), 'corner') : ''}</div>`;
+  },
+});
 let prayerDay = null, pView = 'day', monthOff = 0, weekOff = 0, ovH = 0;
 registerSection('prayer', {
   id: 'times', title: () => t('secTimes'),
@@ -220,36 +240,18 @@ registerSection('prayer', {
     return `<div class="sec-h"><div><h2>${prayerDay === tk ? t('today') : fmtDate(sel, { weekday: 'long' })}, ${fmtDate(sel, { day: 'numeric', month: 'long' })}</h2>
         <div class="muted small" style="margin-top:3px">${hijriStr(sel)} ${t('ah')}</div></div>${prayerDay !== prayerDayKey() ? `<button class="pill today-btn" data-today>${icon('cal')}<span>${t('today')}</span></button>` : ''}</div>
       <div class="dstrip" id="dstrip">${strip}</div>
-      <div class="chip-row" style="margin:8px 0 14px"><button class="pill" data-loc>${icon(T.place !== S.loc.name ? 'cal' : 'pin')}<span>${esc(T.place)}${T.place !== S.loc.name ? ' · ' + t('trip') : ''}</span></button><span class="pill"><span>${esc(src)}</span></span></div>
-      <div class="plist ${pnSet() === 'de' ? 'long' : ''}">${rows}</div>`;
+      <div class="chip-row" style="margin:8px 0 14px"><button class="pill" data-loc>${icon(T.place !== S.loc.name ? 'cal' : 'pin')}<span>${esc(T.place)}${T.place !== S.loc.name ? ' · ' + t('trip') : ''}</span></button><span class="pill"><span>${esc(src)}</span></span>${isSeferi(prayerDay) ? `<button class="pill trv" data-gotravel>${icon('plane')}<span>${t('trSeferiShort')}</span></button>` : ''}</div>
+      <div class="plist">${rows}</div>`;
   },
   after(el) {
     $$('[data-day]', el).forEach(b => b.onclick = () => { prayerDay = b.dataset.day; renderPage('prayer'); });
     $('[data-loc]', el).onclick = openLocation;
+    const gt = $('[data-gotravel]', el); if (gt) gt.onclick = () => { const sec = $('.page[data-tab="prayer"] [data-sec="travel"]'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const td = $('[data-today]', el); if (td) td.onclick = () => { prayerDay = prayerDayKey(); renderPage('prayer'); };
     bindChecks(el);
     // nur den Tagesstreifen waagrecht zentrieren – nicht die ganze Seite verschieben
     const strip = $('#dstrip', el), sel = $('.sel', el);
     if (strip && sel) strip.scrollLeft = sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2;
-  },
-});
-registerSection('prayer', {
-  id: 'timer', title: () => t('secTimer'),
-  render() {
-    const now = new Date(), st = prayerState(now);
-    let main = '', frac = 0;
-    if (st.cur) {
-      frac = (now - st.curStart) / (st.curEnd - st.curStart);
-      main = `<div class="grow"><div class="muted small">${t('timeLeftFor', { p: pname(st.cur) })}</div>
-        <div class="clock" data-countdown="${+st.curEnd}">${fmtDur(st.curEnd - now)}</div>
-        <div class="muted small">${t('nextAt', { p: pname(st.next), t: fmtTime(st.nextAt, st.T.tz) })}</div></div>`;
-    } else {
-      main = `<div class="grow"><div class="muted small">${t('untilNext', { p: pname(st.next) })}</div>
-        <div class="clock" data-countdown="${+st.nextAt}">${fmtDur(st.nextAt - now)}</div>
-        <div class="muted small">${t('noPrayerNow')}</div></div>`;
-    }
-    const kn = kerahatNow(now);
-    return `<div class="card timer ${kn ? 'krh' : ''}"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}${kn ? kInfoBtn(todayKey(), 'corner') : ''}</div>`;
   },
 });
 registerSection('prayer', {

@@ -1,6 +1,6 @@
 /* Nuraya – Kern: Zustand, Hilfsfunktionen, Navigation, Bearbeitungsmodus */
 'use strict';
-const APP = { name: 'Nuraya', version: '2.3.2', date: '2026-11-30' };
+const APP = { name: 'Nuraya', version: '2.4.0', date: '2026-11-30' };
 
 /* ---------------- Zustand ---------------- */
 const DEFAULTS = {
@@ -29,9 +29,9 @@ function loadState() {
   if (!S.since) S.since = todayKey();
   if (S.quran.paper) { S.quran.theme = 'paper'; delete S.quran.paper; }
 }
-let saveT;
+let saveT, NO_SAVE = false; // beim Zurücksetzen nichts mehr zurückschreiben (sonst stellt pagehide den alten Stand wieder her)
 function save(now) {
-  clearTimeout(saveT);
+  clearTimeout(saveT); if (NO_SAVE) return;
   const w = () => { try { localStorage.setItem('nur_state', JSON.stringify(S)); } catch (e) { toast(t('storageFull')); } };
   now ? w() : (saveT = setTimeout(w, 250));
 }
@@ -307,6 +307,8 @@ function applyIcon() {
 function boot() {
   loadState();
   if (!S.nameV2) { if (S.name === 'Kerem') S.name = ''; S.nameV2 = true; save(); } // Name nicht mehr vorausgefüllt
+  if (!S.pnV3) { if (S.pnames === 'de') S.pnames = 'auto'; S.pnV3 = true; save(); } // Deutsch wieder mit türkischen Namen
+  if (!S.layV2) { const L = S.layout.prayer; if (L && L.order && L.order[0] !== 'timer') L.order = ['timer', ...L.order.filter(x => x !== 'timer')]; S.layV2 = true; save(); } // Timer nach oben
   if (!S.pnV2) { if (S.pnames === 'tr') S.pnames = 'auto'; S.pnV2 = true; save(); } // Gebetsnamen folgen jetzt der Sprache
   if (!S.iconV2) { if (S.appIcon === 'gruen') S.appIcon = 'kaaba_gruen'; S.iconV2 = true; save(); } // Kaaba ist neuer Standard
   applyTheme();

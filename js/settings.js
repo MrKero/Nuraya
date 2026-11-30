@@ -61,7 +61,7 @@ function settingsHtml() {
   </div></details></div></div>
 
   <div class="set-sec"><h4>${t('sMadhab')}</h4><div class="set-box">
-    <div class="set-row"><span class="grow"><b>${t('madhabL')}</b><span>${t('madhabSub')}</span></span><select data-sel="madhab">${S.madhab ? '' : `<option value="" selected>–</option>`}${MADHAB_KEYS.map(k => `<option value="${k}" ${S.madhab === k ? 'selected' : ''}>${madhabName(k)}</option>`).join('')}</select></div>
+    <div class="set-row"><span class="grow"><b>${t('madhabL')}</b><span>${t('madhabSub')}</span></span><select data-sel="madhab"><option value="" ${S.madhab ? '' : 'selected'}>${t('madhabNone')}</option>${MADHAB_KEYS.map(k => `<option value="${k}" ${S.madhab === k ? 'selected' : ''}>${madhabName(k)}</option>`).join('')}</select></div>
     <button class="set-row" style="width:100%" data-act="home">${icon('home')}<span class="grow" style="text-align:start"><b>${t('homeLocL')}</b><span>${S.home ? placeLabel(S.home) : t('homeNone')}</span></span>${icon('chev')}</button>
     <div class="set-row"><span class="grow"><span>${t('trAirLong', { m: TRAVEL_MAYBE_KM })}</span></span></div>
     <button class="set-row" style="width:100%" data-act="trRules">${icon('book')}<span class="grow" style="text-align:start"><b>${t('trRulesTitle')}</b><span>${t('trRulesSub')}</span></span>${icon('chev')}</button>
@@ -73,7 +73,7 @@ function settingsHtml() {
     <div class="set-row"><span class="grow"><b>${t('timeSource')}</b></span><div class="seg" style="width:62%"><button data-src="calc" class="${S.timeSource === 'calc' ? 'on' : ''}">${t('srcCalc')}</button><button data-src="dl" class="${S.timeSource === 'dl' ? 'on' : ''}">${t('srcDl')}</button></div></div>
     <div class="set-row"><span class="grow"><b>${t('method')}</b></span><select data-sel="method">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}" ${S.method === k ? 'selected' : ''}>${k === 'diyanet_eu' ? 'Diyanet (' + t('diyAuto') + ')' : m.label}</option>`).join('')}</select></div>
     <div class="set-row"><span class="grow"><b>${t('asrCalc')}</b></span><select data-sel="asr"><option value="standard" ${S.asr === 'standard' ? 'selected' : ''}>${t('asrStd')}</option><option value="hanafi" ${S.asr === 'hanafi' ? 'selected' : ''}>${t('asrHan')}</option></select></div>
-    <div class="set-row"><span class="grow"><b>${t('prayerNames')}</b></span><select data-sel="pnames">${[['auto', t('pnAuto')], ['tr', 'Türkçe (Sabah, Öğle…)'], ['latin', 'Fajr, Dhuhr…'], ['ar', 'العربية'], ['de', 'Deutsch']].map(([k, n]) => `<option value="${k}" ${S.pnames === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="set-row"><span class="grow"><b>${t('prayerNames')}</b></span><select data-sel="pnames">${[['auto', t('pnAuto')], ['tr', 'Türkçe (Sabah, Öğle…)'], ['latin', 'Fajr, Dhuhr…'], ['ar', 'العربية']].map(([k, n]) => `<option value="${k}" ${S.pnames === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <details class="help"><summary>${t('adjust')}</summary><div>${t('adjustSub')}${PKEYS.map(k => `<div class="set-row" style="padding:8px 0"><span class="grow"><b>${pname(k)}</b></span><div class="adj"><button data-adj="${k}|-1">−</button><b>${S.adj[k] > 0 ? '+' : ''}${S.adj[k]} min</b><button data-adj="${k}|1">+</button></div></div>`).join('')}</div></details>
     <details class="help" ${S.timeSource === 'dl' ? 'open' : ''}><summary>${t('dlTimes')}</summary><div>
       <p style="margin-top:0">${t('dlTimesSub')}</p><p><b style="color:var(--fg)">${dlInfo}</b></p>
@@ -113,7 +113,8 @@ function settingsHtml() {
   <div class="set-sec"><h4>${t('sData')}</h4><div class="set-box">
     <button class="set-row" style="width:100%" data-act="export">${icon('download')}<span class="grow" style="text-align:start"><b>${t('backupExport')}</b><span>${t('backupExportSub')}</span></span></button>
     <label class="set-row" style="width:100%">${icon('upload')}<span class="grow"><b>${t('backupImport')}</b></span><input type="file" id="bkFile" accept=".json,application/json" hidden></label>
-    <button class="set-row" style="width:100%;color:var(--danger)" data-act="wipe">${icon('trash')}<span class="grow" style="text-align:start"><b>${t('resetAll')}</b></span></button>
+    <button class="set-row" style="width:100%" data-act="softReset">${icon('repeat')}<span class="grow" style="text-align:start"><b>${t('resetSoft')}</b><span>${t('resetSoftSub')}</span></span></button>
+    <button class="set-row" style="width:100%;color:var(--danger)" data-act="wipe">${icon('trash')}<span class="grow" style="text-align:start"><b>${t('resetAll')}</b><span>${t('resetAllSub')}</span></span></button>
   </div></div>
 
   <div class="set-sec"><h4>${t('sUpdate')}</h4><div class="set-box">
@@ -186,10 +187,8 @@ function bindSettings(b) {
     if (act === 'audList') openAudioManager();
     if (act === 'audHelp') openAudioHelp();
     if (act === 'export') exportBackup();
-    if (act === 'wipe') {
-      if (a.dataset.armed) { localStorage.removeItem('nur_state'); try { await deleteAllAudio(); } catch (x) {} location.reload(); }
-      else { a.dataset.armed = 1; a.querySelector('b').textContent = t('resetConfirm'); }
-    }
+    if (act === 'wipe') confirmTimed(t('resetAll'), t('resetAllQ'), t('resetAllOk'), () => resetApp(true));
+    if (act === 'softReset') confirmTimed(t('resetSoft'), t('resetSoftQ'), t('resetSoftOk'), () => resetApp(false));
     if (act === 'dlDel') { S.dl = null; S.timeSource = 'calc'; clearTimes(); rerender(); }
     if (act === 'dlLoad') {
       if (!navigator.onLine) return toast(t('offline'));
@@ -254,4 +253,27 @@ async function openAudioManager() {
     if (g) { const s = +g.dataset.get, r = g.closest('.dl-row'); await downloadSurah(s, msg => { const sp = r.querySelector('.grow span'); if (sp) sp.textContent = msg; }); per[s] = await surahDownloaded(s); r.outerHTML = row(sMeta(s)); }
     if (all) { await deleteAllAudio(); sh.close(); toast(t('deleted')); }
   };
+}
+
+/* ---------- Zurücksetzen ---------- */
+// hart: alles weg (inkl. eingetragene Gebete & Audios) · weich: Einstellungen, Reihenfolge usw. zurück – Gebete bleiben
+async function resetApp(hard) {
+  const keep = hard ? {} : { prayers: S.prayers, since: S.since };
+  NO_SAVE = true; clearTimeout(saveT);
+  try { localStorage.setItem('nur_state', JSON.stringify(keep)); if (hard) localStorage.removeItem('nur_dur'); } catch (e) {}
+  if (hard) { try { await deleteAllAudio(); } catch (x) {} }
+  location.reload();
+}
+// Bestätigung mit 5-Sekunden-Sperre; ein Tipp daneben bricht ab
+function confirmTimed(title, text, okLabel, fn, secs = 5) {
+  const bd = document.createElement('div'); bd.className = 'cdlg-bd';
+  bd.innerHTML = `<div class="cdlg" role="dialog"><b class="cd-t">${title}</b><p>${text}</p>
+    <button class="btn full cd-ok" disabled><span></span></button><button class="btn full cd-no">${t('abort')}</button></div>`;
+  document.body.append(bd); requestAnimationFrame(() => bd.classList.add('show'));
+  const ok = $('.cd-ok', bd), lab = $('.cd-ok span', bd); let n = secs;
+  const paint = () => { lab.textContent = n > 0 ? `${okLabel} (${n})` : okLabel; ok.disabled = n > 0; };
+  paint(); const iv = setInterval(() => { n--; paint(); if (n <= 0) clearInterval(iv); }, 1000);
+  const close = () => { clearInterval(iv); bd.classList.remove('show'); setTimeout(() => bd.remove(), 200); };
+  bd.addEventListener('click', e => { if (!e.target.closest('.cdlg') || e.target.closest('.cd-no')) close(); });
+  ok.onclick = () => { if (n > 0) return; close(); fn(); };
 }

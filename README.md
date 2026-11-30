@@ -10,10 +10,11 @@ Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 
 ## Funktionen
 - **Start:** Heute gesagte Dhikr, aktuelles Gebet mit Countdown, Koran fortsetzen, Tasbih, nächster besonderer Tag
-- **Gebet:** Gebetszeiten weltweit (offline berechnet, Diyanet automatisch Europa/Türkei, optional Diyanet-Download), Reisen im Voraus planen, Abhaken mit Kaza und Nachtragen, Erinnerung an nicht Eingetragenes, Woche/Monat, Statistik, Qibla-Kompass, Moscheen in der Nähe (OpenStreetMap)
-- **Rechtsschule & Reise:** Hanafi, Maliki, Schafii oder Hanbali wählen, Heimatort festlegen – die App zeigt Entfernung (Luftlinie), ob gekürzt werden muss/darf, ob Zusammenlegen erlaubt ist und wie lange noch; Gebetsnamen automatisch passend zur Sprache (oder fest wählbar); Kerâhet-Zeiten für Hanafi (dezentes ⓘ bei den Gebetszeiten mit Zeitfenstern und Erklärung; liegt die aktuelle Zeit darin, wird der Countdown rot); alle Regeln mit Quellen
+- **Gebet:** Countdown-Timer standardmäßig ganz oben, Gebetszeiten weltweit (offline berechnet, Diyanet automatisch Europa/Türkei, optional Diyanet-Download), Reisen im Voraus planen, Abhaken mit Kaza und Nachtragen, Erinnerung an nicht Eingetragenes, Woche/Monat, Statistik, Qibla-Kompass, Moscheen in der Nähe (OpenStreetMap)
+- **Rechtsschule & Reise (freiwillig):** Hanafi, Maliki, Schafii oder Hanbali wählen, Heimatort festlegen – beides überspringbar und später in den Einstellungen nachholbar; ohne Angabe erscheinen keine Reise- und Kerâhet-Infos. Bist du Reisender, zeigt der Reiter Gebet neben Standort und Methode „Reisender“ (Tipp springt zum Reise-Status) – die App zeigt Entfernung (Luftlinie), ob gekürzt werden muss/darf, ob Zusammenlegen erlaubt ist und wie lange noch; Gebetsnamen türkisch (Englisch: Fajr, Dhuhr …), wahlweise arabisch; Kerâhet-Zeiten für Hanafi (dezentes ⓘ bei den Gebetszeiten mit Zeitfenstern und Erklärung; liegt die aktuelle Zeit darin, wird der Countdown rot); alle Regeln mit Quellen
 - **Koran:** Arabisch in vier Schriften mit Tajwîd-Farben, Aussprache, Übersetzung Deutsch (Bubenheim & Elyas), Türkisch (Diyanet) und Englisch (Saheeh International), Lesezeichen, Audio (20 Rezitatoren, ganzer Koran offline) mit Live-Mitlesen, Wiederholen, Auto-Blättern, Restzeit bis Sure- und Koran-Ende, Lesedesigns Weiß/Schwarz/Papier
 - **Kalender:** Hidschri-Monat, Kandil-Nächte, Feiertage
+- Zurücksetzen: weich (Einstellungen & Reihenfolge, Gebete bleiben) oder komplett – jeweils mit 5-Sekunden-Bestätigung
 - Bearbeitungsmodus (Stift), Design-Bereich aufklappbar, 8 Hintergründe, Perlen- und Kompass-Designs, Glas-Tableiste, Deutsch/Türkisch/Englisch/Arabisch
 
 ## Ordner
