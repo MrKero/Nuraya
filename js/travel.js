@@ -35,18 +35,23 @@ function travelState(key = todayKey()) {
 }
 const isSeferi = (key = todayKey()) => { const s = travelState(key); return !!(s && s.seferi); };
 
-/* Kerâhet-Zeiten (Hanafi): nach Sonnenaufgang, vor dem Zenit, vor Sonnenuntergang */
+/* Kerâhet-Zeiten: nach Sonnenaufgang, vor dem Zenit, vor Sonnenuntergang.
+   Hanafi: in diesen Fenstern gar kein Gebet (Ausnahme: Farz des heutigen İkindi) → Zähler wird rot.
+   Maliki/Schafii/Hanbali: betrifft nur freiwillige Gebete; Pflicht- und Kaza-Gebete jederzeit erlaubt → nur Info, kein Rot.
+   Maliki kennt kein Verbot im Zenit. */
+const KERAHAT_SPAN = { kSunrise: '40–50', kNoon: '10', kSunset: '40–50' };
 function kerahatFor(key) {
-  if (madhab() !== 'hanafi') return [];
+  const m = madhab(); if (!m) return [];
   const T = getTimes(key), L = locFor(key), mins = x => x * 60000;
   const dAdj = (METHODS[effMethod(L)].make().methodAdjustments || {}).dhuhr || 0; // Sicherheitsminuten der Öğle-Zeit
   return [
     { k: 'kSunrise', from: T.sunrise, to: new Date(+T.sunrise + mins(KERAHAT.sunrise)) },
-    { k: 'kNoon', from: new Date(+T.dhuhr - mins(KERAHAT.noon + dAdj)), to: T.dhuhr },
+    m !== 'maliki' && { k: 'kNoon', from: new Date(+T.dhuhr - mins(KERAHAT.noon + dAdj)), to: T.dhuhr },
     { k: 'kSunset', from: new Date(+T.maghrib - mins(KERAHAT.sunset)), to: T.maghrib },
-  ];
+  ].filter(Boolean);
 }
-function kerahatNow(now = new Date()) { return kerahatFor(keyOf(now)).find(x => now >= x.from && now < x.to) || null; }
+// nur bei Hanafi „gesperrt“ (roter Zähler) – bei den anderen bleiben Pflichtgebete erlaubt
+function kerahatNow(now = new Date()) { return madhab() === 'hanafi' ? kerahatFor(keyOf(now)).find(x => now >= x.from && now < x.to) || null : null; }
 
 /* Kerâhet-Info: kleines ⓘ statt eigener Zeilen – öffnet ein kleines Fenster im App-Design */
 function kInfoBtn(key, cls = '') { return `<button class="ki-btn ${cls}" data-kinfo="${key}" aria-label="${esc(t('kerahatTitle'))}">i</button>`; }
@@ -55,11 +60,11 @@ function closeKPop() { if (!kPop) return; const p = kPop; kPop = null; p.classLi
 function openKPop(btn) {
   if (kPop) { const same = kPop.dataset.for === btn.dataset.kinfo; closeKPop(); if (same) return; }
   const key = btn.dataset.kinfo, KR = kerahatFor(key), tz = locFor(key).tz, now = new Date();
-  const act = KR.find(x => now >= x.from && now < x.to);
-  const rows = KR.map(x => `<div class="kp-r ${x === act ? 'act' : ''}"><span>${t(x.k)}</span><b>${fmtTime(x.from, tz)}–${fmtTime(x.to, tz)}</b></div>`).join('');
+  const hz = madhab() === 'hanafi', act = KR.find(x => now >= x.from && now < x.to);
+  const rows = KR.map(x => `<div class="kp-r ${hz && x === act ? 'act' : ''}"><span>${t(x.k)}<small>${t('kSpan', { m: KERAHAT_SPAN[x.k] })}</small></span><b>${fmtTime(x.from, tz)}–${fmtTime(x.to, tz)}</b></div>`).join('');
   const p = document.createElement('div'); p.className = 'kpop'; p.dataset.for = key;
-  p.innerHTML = `<div class="kp-t">${t('kerahatTitle')}</div>${act ? `<div class="kp-now">${t('kerahatNow')} · ${t('kerahatUntil', { t: fmtTime(act.to, tz) })}</div>` : ''}
-    ${rows}<p>${t('kTip')}</p>${act && act.k === 'kSunset' ? `<p>${t('kerahatAsrOk')}</p>` : ''}<button class="kp-more" data-trrules>${t('trRules')} ›</button>`;
+  p.innerHTML = `<div class="kp-t">${t('kerahatTitle')}</div>${act && hz ? `<div class="kp-now">${t('kerahatNow')} · ${t('kerahatUntil', { t: fmtTime(act.to, tz) })}</div>` : ''}
+    ${rows}<p>${t(hz ? 'kTip' : 'kTipOther')}</p>${hz ? `<p>${t('kerahatAsrOk')}</p>` : ''}<button class="kp-more" data-trrules>${t('trRules')} ›</button>`;
   document.body.append(p);
   const r = btn.getBoundingClientRect(), W = Math.min(300, innerWidth - 24);
   p.style.width = W + 'px';
@@ -77,34 +82,6 @@ document.addEventListener('click', e => {
 }, true);
 addEventListener('scroll', closeKPop, { passive: true, capture: true });
 
-/* ---------- Karte „Reise-Status“ (Start + Gebet) ---------- */
-function travelCard(compact) {
-  const s = travelState();
-  if (!s || s.status === 'home') return '';
-  const R = s.R, km = fmtNum(Math.round(s.d));
-  let title, lines = [];
-  if (s.status === 'maybe') {
-    title = t('trMaybe');
-    lines.push(t('trMaybeT', { km: R.km }));
-  } else if (s.resident) {
-    title = t('trResident');
-    lines.push(t('trResidentT_' + R.count, { n: s.stayDays, s: R.stay }));
-  } else {
-    title = t('trSeferi');
-    lines.push(`<b>${t('trQasr')}</b> · ${t('trQasr_' + R.qasr)}`);
-    lines.push(t('trJam_' + R.jam));
-    lines.push(s.trip ? t('trLeft', { n: s.daysLeft, d: fmtDate(fromKey(s.trip.to), { day: 'numeric', month: 'long' }) }) + ' ' + t('trStay_' + R.count, { s: R.stay }) : t('trStay_' + R.count, { s: R.stay }));
-  }
-  return `<div class="card travel ${s.seferi ? 'on' : ''}">
-    <div class="row" style="gap:12px;align-items:flex-start"><div class="mq-ic sm">${icon('plane')}</div>
-      <div class="grow"><b style="font-size:17px">${title}</b>
-        <div class="muted small" style="margin-top:2px">${t('trDist', { km, h: esc(S.home.name), m: madhabName(s.m) })}</div></div></div>
-    ${compact && s.status !== 'far' ? '' : `<ul class="tr-list">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`}
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" data-trrules>${icon('book')} ${t('trRules')}</button><span class="tiny grow" style="text-align:end">${t('trAir')}</span></div></div>`;
-}
-registerSection('start', { id: 'travel', place: 'prayer', title: () => t('secTravel'), render: () => { const c = travelCard(true); return c ? `<div class="sec-h"><h2>${t('secTravel')}</h2></div>${c}` : ''; } });
-registerSection('prayer', { id: 'travel', place: 'times', title: () => t('secTravel'), render: () => { const c = travelCard(false); return c ? `<div class="sec-h"><h2>${t('secTravel')}</h2></div>${c}` : ''; } });
-// Knöpfe in beiden Karten
 document.addEventListener('click', e => { if (e.target.closest('[data-trrules]')) openTravelRules(); });
 
 /* ---------- Regeln & Quellen ---------- */
@@ -112,6 +89,11 @@ const TRAVEL_SOURCES = [
   ['TDV İslâm Ansiklopedisi – „Sefer“ (Fıkıh)', 'https://islamansiklopedisi.org.tr/sefer--fikih', 'all'],
   ['TDV İslâm Ansiklopedisi – „Cem‘“ (Namaz)', 'https://islamansiklopedisi.org.tr/cem--namaz', 'all'],
   ['TDV İslâm Ansiklopedisi – „Vakit“ (Kerâhet)', 'https://islamansiklopedisi.org.tr/vakit', 'hanafi'],
+  ['Diyanet (DİYK) via Yeni Şafak – Kerâhet: nur das Farz des heutigen İkindi', 'https://www.yenisafak.com/hangi-vakitlerde-kaza-namazi-kilinmaz-kerahet-vakitler-hangileridir-h-3555896', 'hanafi'],
+  ['Dar al-Ifta Ägypten – Disliked prayer times (Maliki: kein Verbot im Zenit)', 'https://dar-alifta.org/en/fatwa/details/6454/disliked-prayer-times', 'maliki'],
+  ['Dar al-Ifta Jordan – Fatwa 4339: Kaza in verbotenen Zeiten erlaubt', 'https://aliftaa.jo/en-fatwas/4339', 'shafii'],
+  ['SeekersGuidance (Shafi‘i) – Forbidden times only for prayers without cause', 'https://seekersguidance.org/answers/guidance-answers/in-shafii-fiqh-are-there-any-forbidden-times-for-tahiyyat-al-masjid/', 'shafii'],
+  ['IslamQA 81978 – Farz und Kaza unterliegen nicht der Kerâhet', 'https://islamqa.info/tr/answers/81978', 'hanbali'],
   ['SeekersGuidance (Hanafi) – When is a person considered a traveler?', 'https://seekersguidance.org/answers/hanafi-fiqh/when-is-a-person-considered-a-traveler-who-can-shorten-their-prayers/', 'hanafi'],
   ['SeekersGuidance (Maliki), Shaykh Rami Nsour – Joining Prayers While Traveling', 'https://seekersguidance.org/answers/maliki-fiqh/joining-prayers-while-traveling-maliki/', 'maliki'],
   ['SeekersGuidance (Maliki) – The Traveler’s Prayer', 'https://seekersguidance.org/answers/maliki-fiqh/the-travelers-prayer-mixing-madhabs-and-maliki-reference-works/', 'maliki'],
@@ -132,7 +114,8 @@ function openTravelRules() {
       <h4 class="tr-h">${t('trCommon')}</h4>
       <div class="card"><ul class="tr-list" style="margin:0">${['trC1', 'trC2', 'trC3', 'trC4', 'trC5'].map(k => `<li>${t(k, { m: TRAVEL_MAYBE_KM })}</li>`).join('')}</ul></div>
       <h4 class="tr-h">${t('kerahatTitle')}</h4>
-      <div class="card"><p style="margin:0;line-height:1.5">${t('kerahatText', { a: KERAHAT.sunrise, b: KERAHAT.noon, c: KERAHAT.sunset })}</p></div>
+      <div class="card"><div class="muted small">${madhabName('hanafi')}</div><p style="margin:4px 0 0;line-height:1.5">${t('kerahatText', { a: KERAHAT.sunrise, b: KERAHAT.noon, c: KERAHAT.sunset })}</p></div>
+      <div class="card" style="margin-top:10px"><div class="muted small">${madhabName('maliki')} · ${madhabName('shafii')} · ${madhabName('hanbali')}</div><p style="margin:4px 0 0;line-height:1.5">${t('kerahatOther')}</p></div>
       <h4 class="tr-h">${t('trSources')}</h4>
       <div class="card src-list">${TRAVEL_SOURCES.map(([n, u, k]) => `<a href="${u}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${k === 'all' ? t('trAllSchools') : madhabName(k)} · ${esc(new URL(u).host)}</span></a>`).join('')}</div>
       <p class="tiny" style="margin:14px 6px 0">${t('trDisclaimer')}</p></div>`);

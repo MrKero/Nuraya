@@ -1,6 +1,6 @@
 /* Nuraya – Kern: Zustand, Hilfsfunktionen, Navigation, Bearbeitungsmodus */
 'use strict';
-const APP = { name: 'Nuraya', version: '2.4.0', date: '2026-11-30' };
+const APP = { name: 'Nuraya', version: '2.4.1', date: '2026-11-30' };
 
 /* ---------------- Zustand ---------------- */
 const DEFAULTS = {

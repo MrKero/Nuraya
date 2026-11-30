@@ -529,6 +529,7 @@ details.help-all > .help-in details.help div{padding:0 14px 14px 0}
 .kpop .kp-t{font-weight:800;font-size:15.5px;margin-bottom:8px}
 .kpop .kp-now{color:var(--danger);font-weight:700;font-size:13.5px;margin:-2px 0 8px}
 .kpop .kp-r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 8%,transparent)}
+.kpop .kp-r small{display:block;font-size:12px;color:var(--fg2);margin-top:1px}
 .kpop .kp-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpop .kp-r.act{color:var(--danger)}
 .kpop p{margin:9px 0 0;color:var(--fg2);font-size:13px}
