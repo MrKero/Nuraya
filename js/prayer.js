@@ -48,7 +48,7 @@ function kmBetween(a, b) {
    genau so veröffentlicht Diyanet seine Zeiten (geprüft mit Kairo: Abweichung ≤ 1 Minute). */
 function isEuropeLoc(L) { const tz = L.tz || ''; return tz.startsWith('Europe/') && tz !== 'Europe/Istanbul' && L.cc !== 'TR' && L.cc !== 'CY'; }
 function effMethod(L) { const m = METHODS[S.method] ? S.method : 'diyanet_eu'; return m === 'diyanet_eu' && !isEuropeLoc(L) ? 'turkey' : m; }
-function methodLabel(L) { return S.method === 'diyanet_eu' || !METHODS[S.method] ? (isEuropeLoc(L) ? 'Diyanet (Europa)' : 'Diyanet (' + t('worldwide') + ')') : METHODS[S.method].label; }
+function methodLabel(L) { return S.method === 'diyanet_eu' || !METHODS[S.method] ? 'Diyanet (' + (isEuropeLoc(L) ? t('diyEu') : t('worldwide')) + ')' : METHODS[S.method].label; }
 function calcTimes(key, L) {
   const [y, m, d] = key.split('-').map(Number);
   const c = new adhan.Coordinates(L.lat, L.lon);
@@ -206,11 +206,15 @@ registerSection('prayer', {
         <span class="dring">${ringSvg(c.ok / 5, 42, 4, c.kz / 5)}${d.getDate()}</span><span class="wd">${fmtDate(d, { weekday: 'narrow' })}</span></button>`;
     }
     const T = getTimes(prayerDay), st = prayerState(now);
+    const sef = isSeferi(prayerDay), KR = kerahatFor(prayerDay);
+    // Kerâhet-Zeile (nur Hanafi): ⛔ von–bis
+    const kRow = x => `<div class="pr kerahat ${now >= x.from && now < x.to ? 'act' : ''}"><span class="pn">⛔ ${t(x.k)}</span><span class="pt">${fmtTime(x.from, T.tz)}–${fmtTime(x.to, T.tz)}</span></div>`;
     const rows = PKEYS.map(k => {
-      if (k === 'sunrise') return `<div class="pr sun"><span class="pn">${pname(k)}</span><span class="pt">${fmtTime(T[k], T.tz)}</span></div>`;
+      if (k === 'sunrise') return `<div class="pr sun"><span class="pn">${pname(k)}</span><span class="pt">${fmtTime(T[k], T.tz)}</span></div>` + (KR[0] ? kRow(KR[0]) : '');
       const isNow = prayerDay === st.curDay && st.cur === k, past = T[k] < now;
-      return `<div class="pr ${isNow ? 'now' : ''} ${past ? 'past' : ''}">${chkHtml(prayerDay, k, T[k] > now)}
-        <span class="pn">${pname(k)} <em>${PEMOJI[k]}</em></span>${isNow ? `<span class="badge">${t('now')}</span>` : ''}<span class="pt">${fmtTime(T[k], T.tz)}</span></div>`;
+      const rk = sef && (k === 'dhuhr' || k === 'asr' || k === 'isha') ? `<span class="rk">${t('rk2')}</span>` : '';
+      return (k === 'dhuhr' && KR[1] ? kRow(KR[1]) : '') + (k === 'maghrib' && KR[2] ? kRow(KR[2]) : '') + `<div class="pr ${isNow ? 'now' : ''} ${past ? 'past' : ''}">${chkHtml(prayerDay, k, T[k] > now)}
+        <span class="pn">${pname(k)} <em>${PEMOJI[k]}</em>${rk}</span>${isNow ? `<span class="badge">${t('now')}</span>` : ''}<span class="pt">${fmtTime(T[k], T.tz)}</span></div>`;
     }).join('');
     const src = T.src === 'dl' ? t('srcDl') : methodLabel(locFor(prayerDay || prayerDayKey()));
     return `<div class="sec-h"><div><h2>${prayerDay === tk ? t('today') : fmtDate(sel, { weekday: 'long' })}, ${fmtDate(sel, { day: 'numeric', month: 'long' })}</h2>
@@ -244,7 +248,8 @@ registerSection('prayer', {
         <div class="clock" data-countdown="${+st.nextAt}">${fmtDur(st.nextAt - now)}</div>
         <div class="muted small">${t('noPrayerNow')}</div></div>`;
     }
-    return `<div class="card timer"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}</div>`;
+    const kn = kerahatNow(now);
+    return `<div class="card timer"><div class="ring-wrap">${ringSvg(Math.max(0, Math.min(1, frac)), 64, 6)}</div>${main}</div>${kn ? kerahatBanner(kn) : ''}`;
   },
 });
 registerSection('prayer', {
@@ -340,6 +345,9 @@ registerSection('prayer', {
 });
 
 /* ---------------- Start-Karte „Aktuelles Gebet“ ---------------- */
+function kerahatBanner(x, inCard) {
+  return `<div class="kerahat-b ${inCard ? 'in' : ''}">⛔ <span class="grow"><b>${t('kerahatNow')}</b> · ${t('kerahatUntil', { t: fmtTime(x.to, locFor(todayKey()).tz) })}${x.k === 'kSunset' ? '<br><span class="tiny">' + t('kerahatAsrOk') + '</span>' : ''}</span></div>`;
+}
 function prayerNowCard() {
   const now = new Date(), st = prayerState(now), tk = todayKey(), T = st.T;
   const head = st.cur
@@ -351,7 +359,8 @@ function prayerNowCard() {
   const dk = prayerDayKey(now), D = getTimes(dk), prev = dk !== tk;
   const mini = FARD.map(k => `<div style="flex:1;text-align:center">${chkHtml(dk, k, D[k] > now)}
       <div class="tiny" style="margin-top:4px;color:${st.cur === k ? 'var(--fg)' : ''}">${pname(k)}</div><div class="tiny">${fmtTime(D[k], D.tz)}</div></div>`).join('');
-  return `<div class="card">${head}${prev ? `<div class="tiny" style="margin-top:12px">${t('prayerDayPrev', { d: fmtDate(fromKey(dk), { weekday: 'long', day: 'numeric', month: 'short' }) })}</div>` : ''}<div class="row" style="margin-top:${prev ? 8 : 16}px;gap:4px">${mini}</div></div>`;
+  const kn = kerahatNow(now);
+  return `<div class="card">${head}${kn ? kerahatBanner(kn, true) : ''}${prev ? `<div class="tiny" style="margin-top:12px">${t('prayerDayPrev', { d: fmtDate(fromKey(dk), { weekday: 'long', day: 'numeric', month: 'short' }) })}</div>` : ''}<div class="row" style="margin-top:${prev ? 8 : 16}px;gap:4px">${mini}</div></div>`;
 }
 
 /* ---------------- Standort, gespeicherte Orte, Reisen ---------------- */

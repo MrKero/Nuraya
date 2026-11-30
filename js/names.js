@@ -102,7 +102,7 @@ const NAMES99 = [
   ['الرَّشِيدُ', 'Er-Reşîd', 'Der zum rechten Weg Führende', 'Doğru yolu gösteren'],
   ['الصَّبُورُ', 'Es-Sabûr', 'Der Geduldige', 'Çok sabırlı'],
 ];
-const nameMeaning = n => S.lang === 'tr' ? n[3] : S.lang === 'ar' ? '' : n[2];
+const nameMeaning = n => S.lang === 'tr' ? n[3] : S.lang === 'ar' ? '' : S.lang === 'en' ? NAMES_EN[NAMES99.indexOf(n)] || n[2] : n[2];
 const nameOfDay = () => { const d = new Date(), start = new Date(d.getFullYear(), 0, 0); return Math.floor((d - start) / 864e5) % 99; };
 const SONG_LINK = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('Asma ul Husna Atif Aslam Coke Studio');
 

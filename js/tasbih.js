@@ -23,7 +23,7 @@ const DAILY = [
 ];
 const dhikrById = id => DHIKR.find(d => d.id === id) || DHIKR[0];
 const dhikrName = d => d.free ? t('freeCount') : d.lat;
-const dhikrMeaning = d => S.lang === 'tr' ? d.tr : S.lang === 'ar' ? '' : d.de;
+const dhikrMeaning = d => S.lang === 'tr' ? d.tr : S.lang === 'ar' ? '' : S.lang === 'en' ? (DHIKR_EN[d.id] || d.de) : d.de;
 const counter = () => S.tasbih.counters[S.tasbih.active] || S.tasbih.counters[0];
 
 /* ---------------- Perlen-Designs (Canvas) ---------------- */

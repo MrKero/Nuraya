@@ -4,6 +4,7 @@ const THEMES = { gruen: ['#002b27', '#0d5a4b'], bordeaux: ['#22050c', '#6b1a2c']
 const FLAGS = {
   de: '<svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>',
   tr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17"/><circle cx="10.5" cy="10" r="5" fill="#fff"/><circle cx="11.75" cy="10" r="4" fill="#E30A17"/><path d="m14.6 10 4.5-1.5-2.8 3.8V7.7l2.8 3.8z" fill="#fff"/></svg>',
+  en: '<svg viewBox="0 0 60 30"><clipPath id="ukc"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#ukc)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
   ar: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006C35"/><text x="15" y="10.5" text-anchor="middle" font-size="5.2" fill="#fff" font-family="ArefRuqaa,serif">لا إله إلا الله</text><path d="M8 14h13" stroke="#fff" stroke-width=".9"/><path d="M21 13.3l1.6.7-1.6.7z" fill="#fff"/></svg>',
 };
 let refreshSettings = null, setSheet = null;
@@ -22,6 +23,7 @@ const LICENSES = [
   ['Koran-Text Mushaf-Standard & ohne Diakritika', 'King Fahd Glorious Quran Printing Complex (KFGQPC), Hafs v18', 'qurancomplex.gov.sa – unverändert, über quran-data-kfgqpc.'],
   ['Schrift KFGQPC Uthmanic Script Hafs', 'King Fahd Glorious Quran Printing Complex', 'Kostenlos zur Wiedergabe des Korans; unverändert eingebunden.'],
   ['Koran-Text & Schrift IndoPak', 'IndoPak Nastaleeq von Ayman Siddiqui & R. Siddiqua (QuranWBW.com / Quran.com)', 'Sadaqa-e-Jaria – nur mit Namensnennung, nicht verkaufen oder verändern.'],
+  ['English translation', 'Saheeh International (via tanzil.net / quran-api)', 'For non-commercial use with attribution.'],
   ['Türkische Übersetzung', 'Diyanet İşleri Başkanlığı (über tanzil.net / quran-api)', 'Für nicht-kommerzielle Nutzung mit Quellenangabe.'],
   ['Tajwîd-Farben', 'Eigene Regel-Erkennung', 'Abgeglichen mit dem Datensatz quran-tajweed von Collin Fair (CC BY 4.0).'],
   ['Schriften', 'Amiri Quran, Aref Ruqaa, Reem Kufi – SIL Open Font License 1.1', 'Über Fontsource.'],
@@ -35,7 +37,7 @@ function openSettings() {
 const swRow = (k, label, sub, on) => `<div class="set-row"><span class="grow"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</span><label class="switch"><input type="checkbox" data-sw="${k}" ${on ? 'checked' : ''}><i></i></label></div>`;
 let HELP_OPEN = false;
 function settingsHtml() {
-  const helps = ['hStart', 'hPrayer', 'hOverview', 'hTabbar', 'hQuran', 'hTajweed', 'hAudio', 'hTasbih', 'hCalendar', 'hQibla', 'hMosques', 'hNames', 'hZakat', 'hEdit', 'hOffline', 'hUpdate'];
+  const helps = ['hStart', 'hPrayer', 'hTravel', 'hKerahat', 'hOverview', 'hTabbar', 'hQuran', 'hTajweed', 'hAudio', 'hTasbih', 'hCalendar', 'hQibla', 'hMosques', 'hNames', 'hZakat', 'hEdit', 'hOffline', 'hUpdate'];
   const dlInfo = S.dl && S.dl.days ? (() => { const ks = Object.keys(S.dl.days).sort(); return ks.length ? t('dlRange', { a: fmtDate(fromKey(ks[0]), { day: 'numeric', month: 'short' }), b: fmtDate(fromKey(ks[ks.length - 1]), { day: 'numeric', month: 'short', year: 'numeric' }), n: esc(S.dl.name) }) : ''; })() : t('dlNoData');
   return `
   <div class="set-sec"><h4>${t('sHelp')}</h4><div class="set-box"><details class="help help-all" id="helpAll" ${HELP_OPEN ? 'open' : ''}><summary>${icon('book')}<span class="grow">${t('helpAll')}<small>${t('helpAllSub', { n: helps.length })}</small></span></summary>
@@ -44,7 +46,7 @@ function settingsHtml() {
   <div class="set-sec"><h4>${t('sProfile')}</h4><div class="set-box">
     <div class="set-row"><span class="grow"><b>${t('yourName')}</b><span>${t('yourNameSub')}</span></span><input type="text" id="sName" value="${esc(S.name)}" placeholder="${t('namePh')}" maxlength="24" autocomplete="given-name"></div></div></div>
 
-  <div class="set-sec"><h4>${t('sLang')}</h4><div class="set-box"><div class="flags">${[['de', 'Deutsch'], ['tr', 'Türkçe'], ['ar', 'العربية']].map(([k, n]) => `<button data-lang="${k}" class="${S.lang === k ? 'on' : ''}">${FLAGS[k]}${n}</button>`).join('')}</div></div></div>
+  <div class="set-sec"><h4>${t('sLang')}</h4><div class="set-box"><div class="flags">${[['de', 'Deutsch'], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية']].map(([k, n]) => `<button data-lang="${k}" class="${S.lang === k ? 'on' : ''}">${FLAGS[k]}${n}</button>`).join('')}</div></div></div>
 
   <div class="set-sec"><h4>${t('sDesign')}</h4><div class="set-box">
     <div class="set-row set-head" style="border-top:0"><span class="grow"><b>${t('background')}</b></span></div>
@@ -58,10 +60,18 @@ function settingsHtml() {
     <div class="set-row" style="border-top:1px solid var(--line)"><span class="grow"><b>${t('tasbihBg')}</b></span><select data-sel="tasbihBg"><option value="black" ${S.tasbihBg === 'black' ? 'selected' : ''}>${t('black')}</option><option value="theme" ${S.tasbihBg === 'theme' ? 'selected' : ''}>${t('appDesign')}</option></select></div>
   </div></div>
 
+  <div class="set-sec"><h4>${t('sMadhab')}</h4><div class="set-box">
+    <div class="set-row"><span class="grow"><b>${t('madhabL')}</b><span>${t('madhabSub')}</span></span><select data-sel="madhab">${S.madhab ? '' : `<option value="" selected>–</option>`}${MADHAB_KEYS.map(k => `<option value="${k}" ${S.madhab === k ? 'selected' : ''}>${madhabName(k)}</option>`).join('')}</select></div>
+    <button class="set-row" style="width:100%" data-act="home">${icon('home')}<span class="grow" style="text-align:start"><b>${t('homeLocL')}</b><span>${S.home ? placeLabel(S.home) : t('homeNone')}</span></span>${icon('chev')}</button>
+    <div class="set-row"><span class="grow"><span>${t('trAirLong', { m: TRAVEL_MAYBE_KM })}</span></span></div>
+    <button class="set-row" style="width:100%" data-act="trRules">${icon('book')}<span class="grow" style="text-align:start"><b>${t('trRulesTitle')}</b><span>${t('trRulesSub')}</span></span>${icon('chev')}</button>
+    <button class="set-row" style="width:100%" data-act="onb">${icon('repeat')}<span class="grow" style="text-align:start"><b>${t('onbAgain')}</b></span>${icon('chev')}</button>
+  </div><p class="tiny" style="margin:8px 6px 0">${t('trDisclaimer')}</p></div>
+
   <div class="set-sec"><h4>${t('sPrayer')}</h4><div class="set-box">
     <button class="set-row" style="width:100%" data-act="loc">${icon('pin')}<span class="grow" style="text-align:start"><b>${t('location')}</b><span>${placeLabel(S.loc)}${(S.trips || []).length ? ' · ' + t('tripsN', { n: S.trips.length }) : ''}</span></span>${icon('chev')}</button>
     <div class="set-row"><span class="grow"><b>${t('timeSource')}</b></span><div class="seg" style="width:62%"><button data-src="calc" class="${S.timeSource === 'calc' ? 'on' : ''}">${t('srcCalc')}</button><button data-src="dl" class="${S.timeSource === 'dl' ? 'on' : ''}">${t('srcDl')}</button></div></div>
-    <div class="set-row"><span class="grow"><b>${t('method')}</b></span><select data-sel="method">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}" ${S.method === k ? 'selected' : ''}>${m.label}</option>`).join('')}</select></div>
+    <div class="set-row"><span class="grow"><b>${t('method')}</b></span><select data-sel="method">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}" ${S.method === k ? 'selected' : ''}>${k === 'diyanet_eu' ? 'Diyanet (' + t('diyAuto') + ')' : m.label}</option>`).join('')}</select></div>
     <div class="set-row"><span class="grow"><b>${t('asrCalc')}</b></span><select data-sel="asr"><option value="standard" ${S.asr === 'standard' ? 'selected' : ''}>${t('asrStd')}</option><option value="hanafi" ${S.asr === 'hanafi' ? 'selected' : ''}>${t('asrHan')}</option></select></div>
     <div class="set-row"><span class="grow"><b>${t('prayerNames')}</b></span><select data-sel="pnames">${[['tr', 'Türkçe (Sabah, Öğle…)'], ['latin', 'Fajr, Dhuhr…'], ['ar', 'العربية'], ['de', 'Deutsch']].map(([k, n]) => `<option value="${k}" ${S.pnames === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <details class="help"><summary>${t('adjust')}</summary><div>${t('adjustSub')}${PKEYS.map(k => `<div class="set-row" style="padding:8px 0"><span class="grow"><b>${pname(k)}</b></span><div class="adj"><button data-adj="${k}|-1">−</button><b>${S.adj[k] > 0 ? '+' : ''}${S.adj[k]} min</b><button data-adj="${k}|1">+</button></div></div>`).join('')}</div></details>
@@ -167,6 +177,9 @@ function bindSettings(b) {
     const a = e.target.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act;
     if (act === 'loc') openLocation();
+    if (act === 'home') openHomePicker(rerender);
+    if (act === 'trRules') openTravelRules();
+    if (act === 'onb') { setSheet && setSheet.close(); openOnboarding(true); }
     if (act === 'check') checkUpdate();
     if (act === 'install') applyUpdate();
     if (act === 'audList') openAudioManager();

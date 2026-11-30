@@ -10,7 +10,7 @@ async function loadSurah(n) {
 }
 const sMeta = n => META.surahs[n - 1]; // [id, ar, translit, trName, deName, count, type]
 const sName = n => { const m = sMeta(n); return S.lang === 'ar' ? m[1] : m[2]; };
-const sSub = n => { const m = sMeta(n); return S.lang === 'tr' ? m[3] : S.lang === 'ar' ? m[2] : m[4]; };
+const sSub = n => { const m = sMeta(n); return S.lang === 'tr' ? m[3] : S.lang === 'ar' ? m[2] : S.lang === 'en' ? SURAH_EN[n - 1] : m[4]; };
 /* Vortragsdauer je Vers: echte Länge (aus gespeicherten MP3s) oder Schätzung aus der Textlänge */
 let REALDUR = {}; try { REALDUR = JSON.parse(localStorage.getItem('nur_dur') || '{}'); } catch (e) {}
 let durT; function saveDur() { clearTimeout(durT); durT = setTimeout(() => { try { localStorage.setItem('nur_dur', JSON.stringify(REALDUR)); } catch (e) {} }, 800); }
@@ -97,7 +97,7 @@ registerSection('quran', {
 });
 function surahRows() {
   const q = qFilter.toLowerCase().trim().replace(/[-'’ ]/g, '');
-  const rows = META.surahs.filter(m => !q || String(m[0]) === q || (m[2] + m[3] + m[4]).toLowerCase().replace(/[-'’ ]/g, '').includes(q) || m[1].includes(qFilter.trim()));
+  const rows = META.surahs.filter(m => !q || String(m[0]) === q || (m[2] + m[3] + m[4] + SURAH_EN[m[0] - 1]).toLowerCase().replace(/[-'’ ]/g, '').includes(q) || m[1].includes(qFilter.trim()));
   return rows.map(m => `<button class="si" style="width:100%;text-align:start" data-open-s="${m[0]}|1">${SNUM(m[0])}<span class="grow nm"><b>${sName(m[0])}</b><span>${sSub(m[0])} · ${m[5]} ${t('ayat')} · ${m[6] === 'm' ? t('meccan') : t('medinan')}</span></span><span class="ar">${m[1]}</span></button>`).join('') || `<div class="empty">${t('noResults')}</div>`;
 }
 function juzRows() {
@@ -184,8 +184,9 @@ async function loadScript(k) {
 }
 /* Übersetzung passend zur App-Sprache: Deutsch (Bubenheim & Elyas) oder Türkisch (Diyanet İşleri) */
 const TRL = {};
-async function loadTransl() { if (S.lang !== 'tr') return null; if (!TRL.tr) { try { TRL.tr = await (await fetch('data/scripts/tr-diyanet.json')).json(); } catch (e) { return null; } } return TRL.tr; }
-const translOf = (s, a, de) => (S.lang === 'tr' && TRL.tr) ? TRL.tr[globalIndex(s, a) - 1] : de;
+const TRL_FILES = { tr: 'data/scripts/tr-diyanet.json', en: 'data/scripts/en-sahih.json' };
+async function loadTransl() { const f = TRL_FILES[S.lang]; if (!f) return null; if (!TRL[S.lang]) { try { TRL[S.lang] = await (await fetch(f)).json(); } catch (e) { return null; } } return TRL[S.lang]; }
+const translOf = (s, a, de) => (TRL_FILES[S.lang] && TRL[S.lang]) ? TRL[S.lang][globalIndex(s, a) - 1] : de;
 const tajweedOk = k => k === 'uthmani' || k === 'standard';
 /* Tajwîd-Farben: Erkennung in js/tajtag.js, Farben wie im Tajwîd-Fenster */
 function tajColor(r) { if (r === 'silent') return '#97a2ad'; const x = TJ_RULES.find(y => y[0] === r); return x ? x[1] : ''; }
@@ -285,7 +286,7 @@ function surahInfo() {
   const juzIdx = META.juz.reduce((acc, [s, a], i) => (s < R.s || (s === R.s && a <= 1)) ? i + 1 : acc, 1);
   openSheet(`${sName(R.s)}`, `<div class="card"><div class="ar" style="font-size:40px;text-align:center">${m[1]}</div>
     <div class="set-box" style="margin-top:12px">
-      <div class="set-row"><span class="grow"><b>${t('meaning')}</b></span><span>${esc(S.lang === 'tr' ? m[3] : m[4])}</span></div>
+      <div class="set-row"><span class="grow"><b>${t('meaning')}</b></span><span>${esc(sSub(m[0]))}</span></div>
       <div class="set-row"><span class="grow"><b>${t('number')}</b></span><span>${m[0]}</span></div>
       <div class="set-row"><span class="grow"><b>${t('ayat')}</b></span><span>${m[5]}</span></div>
       <div class="set-row"><span class="grow"><b>${t('revealed')}</b></span><span>${m[6] === 'm' ? t('meccan') : t('medinan')}</span></div>

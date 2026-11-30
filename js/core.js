@@ -1,6 +1,6 @@
 /* Nuraya – Kern: Zustand, Hilfsfunktionen, Navigation, Bearbeitungsmodus */
 'use strict';
-const APP = { name: 'Nuraya', version: '2.2.2', date: '2026-11-28' };
+const APP = { name: 'Nuraya', version: '2.3.0', date: '2026-11-30' };
 
 /* ---------------- Zustand ---------------- */
 const DEFAULTS = {
@@ -10,7 +10,7 @@ const DEFAULTS = {
   method: 'diyanet_eu', asr: 'standard', pnames: 'tr', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   timeSource: 'calc', dl: null, prayers: {},
   tasbih: { counters: [{ name: '', count: 0, target: 33, dhikr: 'subhanallah', seq: null, seqI: 0, rounds: 0 }], active: 0, sound: true, haptic: true, days: {} },
-  mosq: null, quran: { script: 'uthmani', tajweed: false, last: null, bookmarks: [], showTr: true, showDe: true, arSize: 30, reciter: 'alafasy', kbps: 128, speed: 1, follow: true, theme: 'app', bism: true,
+  mosq: null, madhab: '', home: null, onboarded: 0, quran: { script: 'uthmani', tajweed: false, last: null, bookmarks: [], showTr: true, showDe: true, arSize: 30, reciter: 'alafasy', kbps: 128, speed: 1, follow: true, theme: 'app', bism: true,
     stopAfter: 'surah', repeat: 1, repeatSurah: false, scrollSpeed: 24 },
   zakat: { cur: '€', basis: 'gold85', goldPrice: '', silverPrice: '', vals: { cash: '', goldG: '', silverG: '', invest: '', receivables: '', trade: '', realestate: '', rentSaved: '', other: '', debts: '' }, agri: { kg: '', water: 'rain' }, live: { camel: '', cow: '', sheep: '' } },
   seenAudioHelp: false,
@@ -44,11 +44,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function t(key, vars) {
   const L = I18N[S.lang] || I18N.de;
-  let s = L[key] ?? I18N.de[key] ?? key;
+  let s = L[key] ?? (S.lang === 'ar' ? I18N.en[key] : undefined) ?? I18N.de[key] ?? key;
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
   return s;
 }
-const locale = () => ({ de: 'de-DE', tr: 'tr-TR', ar: 'ar' }[S.lang] || 'de-DE');
+const locale = () => ({ de: 'de-DE', tr: 'tr-TR', en: 'en-GB', ar: 'ar' }[S.lang] || 'de-DE');
 const pad = n => String(n).padStart(2, '0');
 const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -74,6 +74,7 @@ const IC = {
   mosque: '<path d="M2 21h20"/><path d="M8 21v-5.5a6 6 0 0 1 12 0V21"/><path d="M14 9.5V7"/><circle cx="14" cy="5.8" r=".9"/><path d="M4.5 21V11"/><path d="M3.5 11h2l-1-3.2z"/><path d="M12.5 21v-2.5a1.5 1.5 0 0 1 3 0V21"/>',
   prayer: '<g fill="currentColor" stroke="none"><circle cx="5.1" cy="17.7" r="2.4"/><path d="M6.9 15.2C9.3 11.9 12.4 9.2 15.8 7.9c1.8-.7 3.7.4 3.8 2.3l-.5 9.6h3v1.9h-7.6l.6-7.1c-2.6 1.5-4.8 3.5-6.3 5.7z"/></g><path d="M8.7 17.1 9.9 20.6h2.6"/><path d="M1.4 22.6h21.2" stroke-width="1.4"/>',
   moonstar: '<path d="M19 14.8A8.2 8.2 0 1 1 9.2 4.3a6.6 6.6 0 0 0 9.8 10.5Z"/><path d="m17.6 3 .9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" stroke-width="1"/>',
+  plane: '<path d="M10.5 3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V9l8 4.5v2l-8-2.5v5l2.5 2v1.5L12 20.5 8 21.5V20l2.5-2v-5l-8 2.5v-2l8-4.5z"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6Z"/><path d="M12 6v14.5"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
@@ -204,10 +205,10 @@ let TAB = 'start', EDIT = false;
 const SECTIONS = {}; // tab -> [{id, title(), render(), after()}]
 function registerSection(tab, def) { (SECTIONS[tab] ||= []).push(def); }
 function orderFor(tab) {
-  const ids = SECTIONS[tab].map(s => s.id), L = S.layout[tab];
-  if (!L) return ids;
-  const o = L.order.filter(id => ids.includes(id));
-  ids.forEach(id => { if (!o.includes(id)) o.push(id); });
+  const defs = SECTIONS[tab], ids = defs.map(s => s.id), L = S.layout[tab];
+  // gespeicherte Reihenfolge – neue Abschnitte werden hinter ihrem „after“-Nachbarn eingefügt
+  const o = L ? L.order.filter(id => ids.includes(id)) : defs.filter(d => !d.place).map(d => d.id);
+  defs.forEach(d => { if (o.includes(d.id)) return; const i = d.place ? o.indexOf(d.place) : -1; if (i >= 0) o.splice(i + 1, 0, d.id); else o.push(d.id); });
   return o;
 }
 const isHidden = (tab, id) => !!(S.layout[tab] && S.layout[tab].hidden && S.layout[tab].hidden.includes(id));
@@ -315,7 +316,7 @@ function boot() {
   renderAll(); setTab('start');
   setInterval(tick, 1000);
   initSW();
-  setTimeout(() => { remindMissed(); autoLocate(); }, 800);
+  setTimeout(() => { if (!S.onboarded) openOnboarding(); else { remindMissed(); autoLocate(); } }, 800);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderPage('start'); setTimeout(remindMissed, 500); } });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
